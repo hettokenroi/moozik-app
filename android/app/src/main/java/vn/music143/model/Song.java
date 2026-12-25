@@ -1,0 +1,76 @@
+package vn.music143.model;
+
+import com.google.firebase.firestore.DocumentSnapshot;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import vn.music143.data.Text;
+
+public class Song {
+    public String id;
+    public String title;
+    public String artist;
+    public String genre = "other";
+    public String album;
+    /** Màu nền, màu nét vẽ và màu nhấn của bìa. */
+    public int[] colors;
+    /** Tính bằng giây. */
+    public double duration;
+    /** Bài có sẵn trong app thì file nằm trong thư mục assets. */
+    public String asset;
+    /** Bản nhạc: mỗi nốt gồm lúc bắt đầu, độ dài và cao độ. Dùng để vẽ bìa. */
+    public double[][] notes;
+    /** File tự thêm không có bản nhạc thì vẽ theo độ to nhỏ. */
+    public float[] peaks = {};
+    public long size;
+    public long at;
+    /** Nhạc riêng của người dùng. */
+    public boolean mine;
+    /** Bài trong kho chung do người quản lý đưa lên. */
+    public boolean shared;
+    /** File đã nằm trên Firebase Storage. */
+    public boolean cloud;
+
+    public static Song from(DocumentSnapshot d, boolean mine) {
+        Song s = new Song();
+        s.id = d.getId();
+        s.title = d.getString("title");
+        s.artist = d.getString("artist");
+        s.genre = d.getString("genre");
+        List<?> hex = (List<?>) d.get("colors");
+        s.colors = new int[]{Text.color(hex.get(0)), Text.color(hex.get(1)), Text.color(hex.get(2))};
+        s.duration = d.getDouble("duration");
+        List<?> peaks = (List<?>) d.get("peaks");
+        s.peaks = new float[peaks.size()];
+        for (int i = 0; i < s.peaks.length; i++) s.peaks[i] = ((Number) peaks.get(i)).floatValue();
+        Long size = d.getLong("size");
+        Long at = d.getLong("at");
+        s.size = size == null ? 0 : size;
+        s.at = at == null ? 0 : at;
+        s.cloud = Boolean.TRUE.equals(d.getBoolean("cloud"));
+        s.mine = mine;
+        s.shared = !mine;
+        return s;
+    }
+
+    public Map<String, Object> toMap() {
+        List<String> hex = new ArrayList<>();
+        for (int c : colors) hex.add(Text.hex(c));
+        List<Double> p = new ArrayList<>();
+        for (float v : peaks) p.add((double) v);
+        Map<String, Object> m = new HashMap<>();
+        m.put("title", title);
+        m.put("artist", artist);
+        m.put("genre", genre);
+        m.put("colors", hex);
+        m.put("duration", duration);
+        m.put("peaks", p);
+        m.put("size", size);
+        m.put("at", at);
+        m.put("cloud", cloud);
+        return m;
+    }
+}

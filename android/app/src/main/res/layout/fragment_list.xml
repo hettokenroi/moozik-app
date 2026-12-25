@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent">
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/songs" android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false" android:paddingBottom="24dp" app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+    <LinearLayout android:id="@+id/bar" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingHorizontal="4dp" android:paddingVertical="4dp">
+        <ImageButton android:id="@+id/back" style="@style/IconButton" android:src="@drawable/ic_back" android:contentDescription="@string/quay_lai" />
+        <TextView android:id="@+id/bar_title" style="@style/Text.Section" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="4dp" android:layout_marginEnd="48dp" android:alpha="0" android:ellipsize="end" android:importantForAccessibility="no" android:maxLines="1" android:textSize="18sp" tools:text="Đêm Noel" />
+    </LinearLayout>
+</FrameLayout>

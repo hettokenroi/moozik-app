@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <TextView style="@style/Text.Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="20dp" android:layout_marginBottom="14dp" android:text="@string/tab_search" android:accessibilityHeading="true" tools:targetApi="28" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginHorizontal="16dp" android:background="@drawable/bg_search" android:gravity="center_vertical" android:paddingStart="16dp">
+        <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_search" android:importantForAccessibility="no" />
+        <EditText android:id="@+id/query" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="@null" android:hint="@string/ban_muon_nghe_gi" android:imeOptions="actionSearch" android:importantForAutofill="no" android:inputType="text" android:paddingStart="12dp" android:paddingEnd="0dp" android:textColor="@color/text" android:textColorHint="@color/muted" android:textSize="16sp" tools:targetApi="26" />
+        <ImageButton android:id="@+id/clear" style="@style/IconButton" android:src="@drawable/ic_close" android:contentDescription="@string/xoa_chu_dang_tim" android:visibility="invisible" />
+    </LinearLayout>
+    <androidx.core.widget.NestedScrollView android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp" android:clipToPadding="false" android:paddingBottom="24dp">
+        <LinearLayout android:id="@+id/list" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/genres_title" style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="12dp" android:layout_marginBottom="8dp" android:text="@string/kham_pha_theo_the_loai" android:accessibilityHeading="true" tools:targetApi="28" />
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/genres" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false" android:paddingHorizontal="10dp" app:layoutManager="androidx.recyclerview.widget.GridLayoutManager" app:spanCount="2" />
+            <TextView android:id="@+id/none" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:textColor="@color/muted" android:textSize="16sp" android:visibility="gone" android:accessibilityLiveRegion="polite" />
+            <LinearLayout android:id="@+id/results" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+            <TextView android:id="@+id/songs_title" style="@style/Text.Section" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="16dp" android:layout_marginTop="12dp" android:layout_marginBottom="4dp" android:text="@string/bai_hat" android:accessibilityHeading="true" tools:targetApi="28" />
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/songs" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false" app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+            <LinearLayout android:id="@+id/shelves" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+</LinearLayout>

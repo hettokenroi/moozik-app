@@ -1,0 +1,10 @@
+node_modules
+dist
+.firebase
+*-debug.log
+.env*
+!.env.example
+.firebaserc
+google-services.json
+.DS_Store
+Thumbs.db

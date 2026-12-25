@@ -1,0 +1,88 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function owner(uid) { return signedIn() && request.auth.uid == uid; }
+    function admin() { return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
+    function text(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
+
+    // Người quản lý kho nhạc chung. Chỉ thêm được trong trang Firebase, app không tự ghi được.
+    match /admins/{uid} {
+      allow get: if owner(uid);
+    }
+
+    match /users/{uid} {
+      function ok() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['name', 'photo', 'likes', 'saved', 'plays', 'recent', 'places', 'last', 'shuffle', 'repeat', 'seen', 'devices', 'uploads', 'created'])
+          && text(d.name, 60)
+          && (d.photo == null || (d.photo.size() < 200000 && d.photo.matches('data:image/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+')))
+          && d.likes is list && d.likes.size() <= 5000
+          && d.saved is list && d.saved.size() <= 2000
+          && d.recent is list && d.recent.size() <= 30
+          && d.places is list && d.places.size() <= 20
+          && d.devices is list && d.devices.size() <= 50
+          && d.uploads is list && d.uploads.size() <= 100
+          && d.plays is map;
+      }
+      allow get, delete: if owner(uid);
+      allow create, update: if owner(uid) && ok();
+
+      match /playlists/{id} {
+        allow read, delete: if owner(uid);
+        allow create, update: if owner(uid)
+          && request.resource.data.keys().hasOnly(['name', 'songs', 'at'])
+          && text(request.resource.data.name, 60)
+          && request.resource.data.songs is list && request.resource.data.songs.size() <= 2000
+          && request.resource.data.at is number;
+      }
+
+      match /songs/{id} {
+        allow read, delete: if owner(uid);
+        // Mỗi bài phải nằm trong danh sách "uploads" (tối đa 100 bài) để không ai chất đầy kho.
+        allow create, update: if owner(uid) && song() && id in getAfter(/databases/$(db)/documents/users/$(uid)).data.uploads;
+      }
+
+      match /notices/{id} {
+        allow read, delete: if owner(uid);
+        allow create: if owner(uid)
+          && request.resource.data.keys().hasOnly(['kind', 'detail', 'at'])
+          && request.resource.data.kind in ['welcome', 'login', 'password', 'linked']
+          && request.resource.data.detail is string && request.resource.data.detail.size() <= 100
+          && request.resource.data.at is number;
+      }
+    }
+
+    function song() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['title', 'artist', 'genre', 'colors', 'duration', 'peaks', 'size', 'cloud', 'at'])
+        && text(d.title, 200) && text(d.artist, 200) && text(d.genre, 30)
+        && d.colors is list && d.colors.size() == 3
+        && d.duration is number && d.duration > 0
+        && d.peaks is list && d.peaks.size() <= 200
+        && d.cloud is bool && d.at is number;
+    }
+
+    // Kho nhạc chung: ai đăng nhập cũng nghe được, chỉ người quản lý thêm hoặc sửa.
+    match /songs/{id} {
+      allow read: if signedIn();
+      allow create, update: if admin() && song();
+      allow delete: if admin();
+    }
+
+    // Tổng lượt nghe và lượt thích. Chỉ cộng trừ được 1, và phải khớp với thay đổi trong hồ sơ của chính người đó.
+    match /stats/{id} {
+      function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+      function meAfter() { return getAfter(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+      function old(key) { return resource == null ? 0 : resource.data.get(key, 0); }
+      function delta(key) { return request.resource.data.get(key, 0) - old(key); }
+      allow read: if signedIn();
+      allow create, update: if signedIn()
+        && id.matches('[a-z0-9-]{1,60}')
+        && request.resource.data.keys().hasOnly(['plays', 'likes'])
+        && ((delta('likes') == 0 && delta('plays') == 1 && meAfter().plays.get(id, 0) == me().plays.get(id, 0) + 1)
+          || (delta('plays') == 0 && delta('likes') == 1 && id in meAfter().likes && !(id in me().likes))
+          || (delta('plays') == 0 && delta('likes') == -1 && !(id in meAfter().likes) && id in me().likes));
+    }
+  }
+}

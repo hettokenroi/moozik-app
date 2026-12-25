@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_home">Trang chủ</string>
+    <string name="tab_search">Tìm kiếm</string>
+    <string name="tab_profile">Cá nhân</string>
+    <string name="app_name">Moozik App</string>
+    <string name="dang_nhap">Đăng nhập</string>
+    <string name="email">Email</string>
+    <string name="mat_khau">Mật khẩu</string>
+    <string name="quen_mat_khau">Quên mật khẩu?</string>
+    <string name="tiep_tuc_voi_google">Tiếp tục với Google</string>
+    <string name="chua_co_tai_khoan_dang_ky">Chưa có tài khoản? Đăng ký</string>
+    <string name="tao_tai_khoan">Tạo tài khoản</string>
+    <string name="ten_cua_ban">Tên của bạn</string>
+    <string name="it_nhat_6_ky_tu">Ít nhất 6 ký tự.</string>
+    <string name="da_co_tai_khoan_dang_nhap">Đã có tài khoản? Đăng nhập</string>
+    <string name="dang_mo_app">Đang mở Moozik App</string>
+    <string name="thong_bao">Thông báo</string>
+    <string name="duoc_yeu_thich_nhat">Được yêu thích nhất</string>
+    <string name="quay_lai">Quay lại</string>
+    <string name="thu_nho_trinh_phat">Thu nhỏ trình phát</string>
+    <string name="tuy_chon_cho_bai_nay">Tuỳ chọn cho bài này</string>
+    <string name="tua_bai">Tua bài</string>
+    <string name="phat_ngau_nhien">Phát ngẫu nhiên</string>
+    <string name="bai_truoc">Bài trước</string>
+    <string name="bai_sau">Bài sau</string>
+    <string name="them_vao_playlist">Thêm vào playlist</string>
+    <string name="xem_hang_cho">Xem hàng chờ</string>
+    <string name="playlist_cua_toi">Playlist của tôi</string>
+    <string name="tao_playlist">Tạo playlist</string>
+    <string name="doi_anh_dai_dien">Đổi ảnh đại diện</string>
+    <string name="thu_vien">Thư viện</string>
+    <string name="cai_dat">Cài đặt</string>
+    <string name="giao_dien_toi">Giao diện tối</string>
+    <string name="dang_xuat">Đăng xuất</string>
+    <string name="xoa_tai_khoan">Xoá tài khoản</string>
+    <string name="ban_muon_nghe_gi">Bạn muốn nghe gì?</string>
+    <string name="xoa_chu_dang_tim">Xoá chữ đang tìm</string>
+    <string name="kham_pha_theo_the_loai">Khám phá theo thể loại</string>
+    <string name="bai_hat">Bài hát</string>
+    <string name="doi_ten_playlist">Đổi tên playlist</string>
+    <string name="xoa_playlist">Xoá playlist</string>
+    <string name="them_nhac">Thêm nhạc</string>
+    <string name="the_loai">Thể loại</string>
+</resources>

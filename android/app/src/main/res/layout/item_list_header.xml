@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <LinearLayout android:id="@+id/ground" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_horizontal" android:orientation="vertical" android:paddingHorizontal="16dp" android:paddingTop="44dp" android:paddingBottom="16dp">
+        <vn.music143.art.CoverView android:id="@+id/cover" android:layout_width="188dp" android:layout_height="188dp" />
+        <TextView android:id="@+id/kind" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:textSize="14sp" tools:text="Album" />
+        <TextView android:id="@+id/name" style="@style/Text.Title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="34sp" android:accessibilityHeading="true" tools:targetApi="28" tools:text="Đêm Noel" />
+        <TextView android:id="@+id/facts" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="14sp" tools:text="Nhiều nghệ sĩ, 3 bài" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="8dp" android:paddingVertical="10dp">
+        <ImageButton android:id="@+id/play" android:layout_width="56dp" android:layout_height="56dp" android:layout_marginEnd="8dp" android:background="@drawable/bg_brand_circle" android:src="@drawable/ic_play" app:tint="@color/on_brand" />
+        <ImageButton android:id="@+id/shuffle" style="@style/IconButton" android:src="@drawable/ic_shuffle" android:contentDescription="@string/phat_ngau_nhien" />
+        <Button android:id="@+id/save" style="@style/Button.Line" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" tools:text="Theo dõi" />
+        <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <ImageButton android:id="@+id/edit" style="@style/IconButton" android:src="@drawable/ic_edit" android:contentDescription="@string/doi_ten_playlist" />
+        <ImageButton android:id="@+id/delete" style="@style/IconButton" android:src="@drawable/ic_delete" android:contentDescription="@string/xoa_playlist" />
+        <Button android:id="@+id/add" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/them_nhac" app:icon="@drawable/ic_add" />
+    </LinearLayout>
+    <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="16dp" android:paddingVertical="12dp" android:textColor="@color/muted" android:textSize="16sp" tools:text="Chưa có bài nào" />
+</LinearLayout>

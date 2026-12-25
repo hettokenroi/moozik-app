@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:background="?attr/selectableItemBackground" android:gravity="center_vertical" android:paddingHorizontal="16dp" android:paddingVertical="8dp">
+    <ImageView android:id="@+id/icon" android:layout_width="24dp" android:layout_height="24dp" android:importantForAccessibility="no" tools:src="@drawable/ic_heart" />
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="16dp" android:orientation="vertical">
+        <TextView android:id="@+id/title" style="@style/Text.Item" android:layout_width="match_parent" android:layout_height="wrap_content" tools:text="Bài đã thích" />
+        <TextView android:id="@+id/sub" style="@style/Text.Sub" android:layout_width="match_parent" android:layout_height="wrap_content" tools:text="5 bài" />
+    </LinearLayout>
+    <ImageView android:id="@+id/end" android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_right" android:importantForAccessibility="no" app:tint="@color/muted" />
+</LinearLayout>

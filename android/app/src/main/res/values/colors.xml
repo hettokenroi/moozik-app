@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="brand">#FFD21F</color>
+    <color name="on_brand">#16171D</color>
+    <color name="bg">#FFFFFF</color>
+    <color name="raised">#EEF0F4</color>
+    <color name="line">#D6D9E0</color>
+    <color name="text">#16171D</color>
+    <color name="muted">#5B5F6D</color>
+    <!-- Chữ và biểu tượng đang bật: vàng trên nền tối, vàng đậm trên nền sáng cho dễ đọc. -->
+    <color name="accent">#7A5A00</color>
+    <color name="like">#CF2F1B</color>
+    <color name="danger">#B92A18</color>
+</resources>
