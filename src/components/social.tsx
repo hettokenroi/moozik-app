@@ -34,10 +34,10 @@ export function SocialLogin({ onFail }: { onFail: (text: string) => void }) {
             onFail(fail?.text ?? '');
           }}
         >
-          <Logo of={p} /> Tiếp tục với {NAME[p]}
+          <Logo of={p} /> Continue with {NAME[p]}
         </button>
       ))}
-      <p className="or"><span>hoặc dùng email</span></p>
+      <p className="or"><span>or use your email</span></p>
     </>
   );
 }
@@ -47,24 +47,24 @@ export function SocialLinks() {
   const [busy, setBusy] = useState(false);
   return on.map((p) => {
     const linked = user.linked.includes(p);
-    // Gỡ cách đăng nhập duy nhất thì người dùng không vào lại được nữa.
+    // Removing the only way to sign in would lock the person out.
     const only = linked && !user.hasPassword && user.linked.length === 1;
     return (
       <li key={p} className="setting">
         <Logo of={p} />
-        <span className="grow">{NAME[p]}<small>{only ? 'Cách đăng nhập duy nhất của bạn' : linked ? 'Đã nối' : 'Chưa nối'}</small></span>
+        <span className="grow">{NAME[p]}<small>{only ? 'Your only way to sign in' : linked ? 'Connected' : 'Not connected'}</small></span>
         {!only && (
           <button
-            className="btn line small" disabled={busy} aria-label={`${linked ? 'Gỡ' : 'Nối'} ${NAME[p]}`}
+            className="btn line small" disabled={busy} aria-label={`${linked ? 'Disconnect' : 'Connect'} ${NAME[p]}`}
             onClick={async () => {
               setBusy(true);
               const fail = await (linked ? unlinkSocial(p) : link(p));
               setBusy(false);
               if (fail?.text) toast(fail.text);
-              else if (!fail) toast(linked ? `Đã gỡ ${NAME[p]}.` : `Đã nối với ${NAME[p]}.`);
+              else if (!fail) toast(linked ? `${NAME[p]} disconnected.` : `${NAME[p]} connected.`);
             }}
           >
-            {linked ? 'Gỡ' : 'Nối'}
+            {linked ? 'Disconnect' : 'Connect'}
           </button>
         )}
       </li>

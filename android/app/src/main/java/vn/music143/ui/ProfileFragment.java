@@ -30,11 +30,12 @@ import vn.music143.dao.Fail;
 import vn.music143.dao.UserDao;
 import vn.music143.data.Groups;
 import vn.music143.data.Store;
+import vn.music143.data.Text;
 import vn.music143.databinding.FragmentProfileBinding;
 import vn.music143.databinding.ItemMenuBinding;
 import vn.music143.model.SongGroup;
 
-/** Trang cá nhân: hồ sơ, thư viện, giao diện tối và các việc với tài khoản. */
+/** The profile page: profile, library, dark theme and account actions. */
 public class ProfileFragment extends Page<FragmentProfileBinding> {
     private static final int SIDE = 320;
 
@@ -66,9 +67,9 @@ public class ProfileFragment extends Page<FragmentProfileBinding> {
     protected void setup() {
         Ui.padTop(ui.getRoot());
         ui.avatar.setOnClickListener(v -> editPhoto());
-        likes = row(ui.library, R.drawable.ic_heart, "Bài đã thích", () -> main().open("/yeu-thich"));
-        lists = row(ui.library, R.drawable.ic_playlist, "Playlist của tôi", () -> main().open("/playlist"));
-        mine = row(ui.library, R.drawable.ic_upload, "Nhạc của tôi", () -> main().open("/nhac-cua-toi"));
+        likes = row(ui.library, R.drawable.ic_heart, "Liked songs", () -> main().open("/liked"));
+        lists = row(ui.library, R.drawable.ic_playlist, "My playlists", () -> main().open("/playlist"));
+        mine = row(ui.library, R.drawable.ic_upload, "My music", () -> main().open("/my-music"));
         artists = new Shelf(ui.shelves);
         albums = new Shelf(ui.shelves);
 
@@ -76,11 +77,11 @@ public class ProfileFragment extends Page<FragmentProfileBinding> {
         ui.dark.setOnCheckedChangeListener((v, on) -> {
             if (on != App.dark()) App.setDark(on);
         });
-        name = row(ui.settings, R.drawable.ic_edit, "Tên của bạn", this::editName);
+        name = row(ui.settings, R.drawable.ic_edit, "Your name", this::editName);
         email = row(ui.settings, R.drawable.ic_mail, "Email", this::editEmail);
-        verify = row(ui.settings, R.drawable.ic_mail, "Email chưa được xác nhận", () -> UserDao.resendVerification(f -> App.say(f == null ? "Đã gửi thư xác nhận. Bấm đường dẫn trong thư nhé." : f.text)));
-        verify.sub.setText("Bấm để nhận lại thư xác nhận");
-        password = row(ui.settings, R.drawable.ic_key, "Đổi mật khẩu", this::editPassword);
+        verify = row(ui.settings, R.drawable.ic_mail, "Email not confirmed", () -> UserDao.resendVerification(f -> App.say(f == null ? "Confirmation sent. Open the link in the email." : f.text)));
+        verify.sub.setText("Tap to resend the confirmation email");
+        password = row(ui.settings, R.drawable.ic_key, "Change password", this::editPassword);
         ui.logout.setOnClickListener(v -> main().logout());
         ui.delete.setOnClickListener(v -> deleteAccount());
     }
@@ -97,25 +98,25 @@ public class ProfileFragment extends Page<FragmentProfileBinding> {
         List<SongGroup> round = new ArrayList<>();
         List<SongGroup> square = new ArrayList<>();
         for (SongGroup g : Groups.of(Groups.saved())) (g.round ? round : square).add(g);
-        ui.facts.setText(s.playlists.size() + " playlist, " + s.likes.size() + " bài đã thích, theo dõi " + round.size() + " nghệ sĩ");
+        ui.facts.setText(Text.many(s.playlists.size(), "playlist") + ", " + Text.many(s.likes.size(), "liked song") + ", following " + Text.many(round.size(), "artist"));
         likes.sub.setText(Groups.count(s.pick(s.likes).size()));
-        lists.sub.setText(s.playlists.isEmpty() ? "Chưa có playlist nào" : s.playlists.size() + " playlist");
-        mine.sub.setText(s.mine.isEmpty() ? "Thêm file MP3, M4A hoặc WAV từ máy" : Groups.count(s.mine.size()));
-        artists.groups("Đang theo dõi", round);
-        albums.groups("Album đã lưu", square);
+        lists.sub.setText(s.playlists.isEmpty() ? "No playlists yet" : Text.many(s.playlists.size(), "playlist"));
+        mine.sub.setText(s.mine.isEmpty() ? "Add MP3, M4A or WAV files from this device" : Groups.count(s.mine.size()));
+        artists.groups("Following", round);
+        albums.groups("Saved albums", square);
         name.sub.setText(s.name);
         email.sub.setText(u.getEmail());
         Ui.show(email.end, has);
         email.getRoot().setClickable(has);
         Ui.show(verify.getRoot(), has && !u.isEmailVerified());
-        password.title.setText(has ? "Đổi mật khẩu" : "Đặt mật khẩu");
-        password.sub.setText(has ? "Các máy khác sẽ phải đăng nhập lại" : "Để đăng nhập được bằng cả email");
+        password.title.setText(has ? "Change password" : "Set a password");
+        password.sub.setText(has ? "Other devices will have to log in again" : "So you can also log in with your email");
     }
 
-    /* ---------- Sửa hồ sơ ---------- */
+    /* ---------- Editing the profile ---------- */
 
     private void editName() {
-        Dialogs.form(requireActivity(), "Tên của bạn", null, "Lưu").field(Fail.Field.NAME, "Tên", Store.get().name, Dialogs.TEXT)
+        Dialogs.form(requireActivity(), "Your name", null, "Save").field(Fail.Field.NAME, "Name", Store.get().name, Dialogs.TEXT)
                 .show((form, done) -> done.done(UserDao.rename(form.get(0))));
     }
 
@@ -125,8 +126,8 @@ public class ProfileFragment extends Page<FragmentProfileBinding> {
             pick.launch(images);
             return;
         }
-        new MaterialAlertDialogBuilder(requireActivity()).setTitle("Ảnh đại diện")
-                .setPositiveButton("Chọn ảnh khác", (d, x) -> pick.launch(images)).setNegativeButton("Bỏ ảnh", (d, x) -> UserDao.setPhoto(null)).show();
+        new MaterialAlertDialogBuilder(requireActivity()).setTitle("Profile photo")
+                .setPositiveButton("Choose another", (d, x) -> pick.launch(images)).setNegativeButton("Remove photo", (d, x) -> UserDao.setPhoto(null)).show();
     }
 
     private void photo(Uri uri) {
@@ -134,11 +135,11 @@ public class ProfileFragment extends Page<FragmentProfileBinding> {
         try {
             UserDao.setPhoto(square(uri));
         } catch (IOException | RuntimeException e) {
-            App.say("Không mở được ảnh này. Chọn ảnh khác nhé.");
+            App.say("Couldn't open that picture. Choose another one.");
         }
     }
 
-    /** Cắt vuông ở giữa và thu nhỏ, để ảnh nằm gọn trong hồ sơ trên Firestore. */
+    /** Crops the middle square and shrinks it, so the picture fits in the Firestore profile. */
     private String square(Uri uri) throws IOException {
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inJustDecodeBounds = true;
@@ -151,7 +152,7 @@ public class ProfileFragment extends Page<FragmentProfileBinding> {
         try (InputStream in = requireContext().getContentResolver().openInputStream(uri)) {
             b = BitmapFactory.decodeStream(in, null, o);
         }
-        if (b == null) throw new IOException("Không phải ảnh");
+        if (b == null) throw new IOException("Not a picture");
         int side = Math.min(b.getWidth(), b.getHeight());
         Matrix m = new Matrix();
         m.setScale((float) SIDE / side, (float) SIDE / side);
@@ -162,7 +163,7 @@ public class ProfileFragment extends Page<FragmentProfileBinding> {
         return "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP);
     }
 
-    /** Ảnh chụp dọc thường được lưu nằm ngang kèm góc xoay. */
+    /** Portrait photos are often stored sideways along with a rotation angle. */
     private int turn(Uri uri) throws IOException {
         try (InputStream in = requireContext().getContentResolver().openInputStream(uri)) {
             switch (new ExifInterface(in).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)) {
@@ -174,36 +175,36 @@ public class ProfileFragment extends Page<FragmentProfileBinding> {
         }
     }
 
-    /* ---------- Tài khoản ---------- */
+    /* ---------- Account ---------- */
 
     private void editEmail() {
-        Dialogs.form(requireActivity(), "Đổi email", "Email chỉ đổi sau khi bạn bấm đường dẫn trong thư gửi tới địa chỉ mới.", "Gửi thư")
-                .field(Fail.Field.EMAIL, "Email mới", "", Dialogs.EMAIL).field(Fail.Field.OLD, "Mật khẩu hiện tại", "", Dialogs.PASSWORD)
+        Dialogs.form(requireActivity(), "Change email", "Your email only changes after you open the link sent to the new address.", "Send link")
+                .field(Fail.Field.EMAIL, "New email", "", Dialogs.EMAIL).field(Fail.Field.OLD, "Current password", "", Dialogs.PASSWORD)
                 .show((form, done) -> UserDao.changeEmail(form.get(0), form.get(1), fail -> {
-                    if (fail == null) App.say("Đã gửi thư tới " + form.get(0).trim() + ".");
+                    if (fail == null) App.say("Email sent to " + form.get(0).trim() + ".");
                     done.done(fail);
                 }));
     }
 
     private void editPassword() {
         boolean has = UserDao.hasPassword();
-        String title = has ? "Đổi mật khẩu" : "Đặt mật khẩu";
-        Dialogs.Form f = Dialogs.form(requireActivity(), title, null, title);
-        if (has) f.field(Fail.Field.OLD, "Mật khẩu hiện tại", "", Dialogs.PASSWORD);
-        f.field(Fail.Field.PASSWORD, "Mật khẩu mới, ít nhất 6 ký tự", "", Dialogs.PASSWORD).show((form, done) -> UserDao.changePassword(has ? form.get(0) : "", form.get(has ? 1 : 0), fail -> {
-            if (fail == null) App.say(has ? "Đã đổi mật khẩu." : "Đã đặt mật khẩu.");
+        String title = has ? "Change password" : "Set a password";
+        Dialogs.Form f = Dialogs.form(requireActivity(), title, "Your new password needs at least 6 characters.", title);
+        if (has) f.field(Fail.Field.OLD, "Current password", "", Dialogs.PASSWORD);
+        f.field(Fail.Field.PASSWORD, "New password", "", Dialogs.PASSWORD).show((form, done) -> UserDao.changePassword(has ? form.get(0) : "", form.get(has ? 1 : 0), fail -> {
+            if (fail == null) App.say(has ? "Password changed." : "Password set.");
             done.done(fail);
         }));
     }
 
     private void deleteAccount() {
-        String text = "Playlist, bài đã thích và nhạc bạn đã thêm sẽ bị xoá hết, không lấy lại được.";
+        String text = "Your playlists, liked songs and the music you added will all be deleted. This can't be undone.";
         if (!UserDao.hasPassword()) {
-            Dialogs.confirm(requireActivity(), "Xoá tài khoản?", text + " Bạn sẽ chọn lại tài khoản Google để xác nhận.", "Xoá vĩnh viễn",
+            Dialogs.confirm(requireActivity(), "Delete account?", text + " You'll pick your Google account again to confirm.", "Delete forever",
                     () -> GoogleLogin.ask(requireActivity(), token -> UserDao.deleteAccount("", token, this::deleted)));
             return;
         }
-        Dialogs.form(requireActivity(), "Xoá tài khoản?", text, "Xoá vĩnh viễn").field(Fail.Field.OLD, "Nhập mật khẩu để xác nhận", "", Dialogs.PASSWORD).danger()
+        Dialogs.form(requireActivity(), "Delete account?", text, "Delete forever").field(Fail.Field.OLD, "Enter your password to confirm", "", Dialogs.PASSWORD).danger()
                 .show((form, done) -> UserDao.deleteAccount(form.get(0), null, fail -> {
                     deleted(fail);
                     done.done(fail);
@@ -211,7 +212,7 @@ public class ProfileFragment extends Page<FragmentProfileBinding> {
     }
 
     private void deleted(Fail fail) {
-        if (fail == null) App.say("Đã xoá tài khoản.");
+        if (fail == null) App.say("Account deleted.");
         else if (!UserDao.hasPassword()) App.say(fail.text);
     }
 }

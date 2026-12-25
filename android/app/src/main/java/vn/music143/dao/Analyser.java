@@ -11,7 +11,7 @@ import java.nio.ShortBuffer;
 
 import vn.music143.model.Song;
 
-/** Đo độ dài và độ to nhỏ của một file nhạc, dùng để vẽ bìa và đĩa. */
+/** Measures how long a music file is and how loud it gets, for drawing its cover and disc. */
 final class Analyser {
     private Analyser() {}
 
@@ -29,9 +29,9 @@ final class Analyser {
                 format = in.getTrackFormat(i);
                 in.selectTrack(i);
             }
-            if (format == null || !format.containsKey(MediaFormat.KEY_DURATION)) throw new IOException("Không phải file nhạc");
+            if (format == null || !format.containsKey(MediaFormat.KEY_DURATION)) throw new IOException("Not a music file");
             long total = format.getLong(MediaFormat.KEY_DURATION);
-            if (total <= 0) throw new IOException("File nhạc rỗng");
+            if (total <= 0) throw new IOException("The music file is empty");
 
             codec = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME));
             codec.configure(format, null, null, 0);
@@ -42,7 +42,7 @@ final class Analyser {
             boolean sent = false;
             boolean ended = false;
             while (!ended) {
-                // Nạp đầy bộ giải mã rồi mới lấy kết quả ra, nhanh hơn nhiều so với từng gói một.
+                // Fill the decoder before reading results, which is much faster than going one packet at a time.
                 for (int i; !sent && (i = codec.dequeueInputBuffer(0)) >= 0; ) {
                     int size = in.readSampleData(codec.getInputBuffer(i), 0);
                     sent = size < 0;

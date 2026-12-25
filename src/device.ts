@@ -1,15 +1,15 @@
 export const randomId = (bytes = 8) => [...crypto.getRandomValues(new Uint8Array(bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
-/** "Chrome trên Windows", đủ để người dùng nhận ra máy của mình. */
+/** "Chrome on Windows": enough for people to recognise their own device. */
 export function deviceName(ua = navigator.userAgent) {
-  const app = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /coc_coc/i.test(ua) ? 'Cốc Cốc' : /Firefox|FxiOS/.test(ua) ? 'Firefox'
-    : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Trình duyệt khác';
+  const app = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /coc_coc/i.test(ua) ? 'Coc Coc' : /Firefox|FxiOS/.test(ua) ? 'Firefox'
+    : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'Another browser';
   const os = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows'
-    : /Mac OS/.test(ua) ? 'máy Mac' : /Linux/.test(ua) ? 'Linux' : 'máy khác';
-  return `${app} trên ${os}`;
+    : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'another device';
+  return `${app} on ${os}`;
 }
 
-/** Cắt ảnh thành hình vuông 256px để ảnh đại diện nhẹ, tải nhanh. */
+/** Crops a picture to a 256px square, so avatars stay small and load fast. */
 export async function squarePhoto(file: File) {
   const img = await createImageBitmap(file);
   const side = Math.min(img.width, img.height);
@@ -23,7 +23,7 @@ export async function squarePhoto(file: File) {
 }
 
 const BARS = 160;
-/** Đo độ dài và độ to nhỏ của một file nhạc, dùng để vẽ bìa và đĩa. */
+/** Measures how long a music file is and how loud it gets, for drawing its cover and disc. */
 export async function analyse(file: File) {
   const ctx = new OfflineAudioContext(1, 1, 22050);
   const audio = await ctx.decodeAudioData(await file.arrayBuffer());

@@ -15,19 +15,19 @@ import vn.music143.model.Song;
 import vn.music143.model.SongGroup;
 
 /**
- * Vẽ bìa và đĩa từ chính bản nhạc: góc là thời điểm, bán kính là cao độ, chiều dài là độ dài nốt.
- * Bài không có bản nhạc (file tự thêm) thì vẽ theo độ to nhỏ của âm thanh. Mọi số đo tính trên khung 100 x 100.
+ * Draws covers and discs from the score itself: the angle is the time, the radius is the pitch, the arc length is the note length.
+ * Songs without a score (files added by people) are drawn from how loud the sound is. All sizes are for a 100 x 100 frame.
  */
 public final class Art {
     private Art() {}
 
-    /** Một nét vẽ, sáng lên từ giây {@code from} tới giây {@code to}. */
+    /** One stroke, lit from second {@code from} to second {@code to}. */
     static final class Mark {
         double from, to;
         float width;
-        /** Cung tròn: bán kính, góc bắt đầu, độ dài cung. */
+        /** An arc: radius, start angle, sweep. */
         float r, start, sweep;
-        /** Hoặc đoạn thẳng, khi bài không có bản nhạc. */
+        /** Or a straight line, when the song has no score. */
         float[] line;
     }
 
@@ -42,7 +42,7 @@ public final class Art {
         return p;
     }
 
-    /** {@code whole}: vẽ cả bài cho đĩa. Không thì chỉ vẽ vài nốt đầu cho bìa nhỏ. */
+    /** {@code whole}: draw the whole song, for the disc. Otherwise only the first few notes, for a small cover. */
     static List<Mark> marks(Song song, boolean whole) {
         List<Mark> list = new ArrayList<>();
         if (song.notes != null && song.notes.length > 0) {

@@ -23,7 +23,7 @@ function Seek({ song }: { song: Song }) {
         type="range" min={0} max={Math.floor(song.duration)} step={1} value={Math.floor(t)}
         style={{ '--p': `${(t / song.duration) * 100}%` } as CSSProperties}
         onChange={(e) => seek(Number(e.target.value))}
-        aria-label="Tua bài" aria-valuetext={`${clock(t)} trên ${clock(song.duration)}`}
+        aria-label="Seek" aria-valuetext={`${clock(t)} of ${clock(song.duration)}`}
       />
       <span>{clock(song.duration)}</span>
     </div>
@@ -32,18 +32,18 @@ function Seek({ song }: { song: Song }) {
 
 function PlayButton({ className = 'icon play' }: { className?: string }) {
   const { playing } = usePlayer();
-  return <button className={className} onClick={toggle} aria-label={playing ? 'Tạm dừng' : 'Phát'}>{playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}</button>;
+  return <button className={className} onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}</button>;
 }
 
 function Controls() {
   const { shuffle, repeat } = usePlayer();
-  const mode = { off: 'Lặp lại: tắt', all: 'Lặp lại: cả danh sách', one: 'Lặp lại: một bài' }[repeat];
+  const mode = { off: 'Repeat: off', all: 'Repeat: whole list', one: 'Repeat: one song' }[repeat];
   return (
     <div className="controls">
-      <button className="icon mode" aria-pressed={shuffle} onClick={toggleShuffle} aria-label="Phát ngẫu nhiên" title="Phát ngẫu nhiên"><Shuffle /></button>
-      <button className="icon" onClick={prev} aria-label="Bài trước"><SkipBack fill="currentColor" /></button>
+      <button className="icon mode" aria-pressed={shuffle} onClick={toggleShuffle} aria-label="Shuffle" title="Shuffle"><Shuffle /></button>
+      <button className="icon" onClick={prev} aria-label="Previous song"><SkipBack fill="currentColor" /></button>
       <PlayButton />
-      <button className="icon" onClick={() => next()} aria-label="Bài sau"><SkipForward fill="currentColor" /></button>
+      <button className="icon" onClick={() => next()} aria-label="Next song"><SkipForward fill="currentColor" /></button>
       <button className="icon mode" aria-pressed={repeat !== 'off'} onClick={cycleRepeat} aria-label={mode} title={mode}>{repeat === 'one' ? <Repeat1 /> : <Repeat />}</button>
     </div>
   );
@@ -55,7 +55,7 @@ function Volume() {
   return (
     <div className="volume">
       <button
-        className="icon" aria-label={volume ? 'Tắt tiếng' : 'Bật tiếng'}
+        className="icon" aria-label={volume ? 'Mute' : 'Unmute'}
         onClick={() => {
           if (volume) before = volume;
           setVolume(volume ? 0 : before);
@@ -63,43 +63,43 @@ function Volume() {
       >
         {volume ? <Volume2 /> : <VolumeX />}
       </button>
-      <input type="range" min={0} max={1} step={0.05} value={volume} style={{ '--p': `${volume * 100}%` } as CSSProperties} onChange={(e) => setVolume(Number(e.target.value))} aria-label="Âm lượng" />
+      <input type="range" min={0} max={1} step={0.05} value={volume} style={{ '--p': `${volume * 100}%` } as CSSProperties} onChange={(e) => setVolume(Number(e.target.value))} aria-label="Volume" />
     </div>
   );
 }
 
-/** Thanh phát nhạc dưới cùng trên màn hình rộng. */
+/** The player bar at the bottom of a wide screen. */
 export function PlayerBar({ panel, onPanel }: { panel: boolean | null; onPanel: () => void }) {
   const song = useCurrentSong();
-  if (!song) return <section className="bar empty-bar" aria-label="Trình phát"><p className="muted">Chọn một bài để bắt đầu nghe.</p></section>;
+  if (!song) return <section className="bar empty-bar" aria-label="Player"><p className="muted">Pick a song to start listening.</p></section>;
   return (
-    <section className="bar" aria-label="Trình phát">
+    <section className="bar" aria-label="Player">
       <div className="bar-song">
-        <a href="#/dang-nghe" className="thumb" aria-label="Mở trình phát lớn"><Cover song={song} /></a>
+        <a href="#/playing" className="thumb" aria-label="Open the full player"><Cover song={song} /></a>
         <div className="grow">
-          <a className="track-title" href="#/dang-nghe">{song.title}</a>
-          <a className="track-sub" href={`#/nghe-si/${slug(song.artist)}`}>{song.artist}</a>
+          <a className="track-title" href="#/playing">{song.title}</a>
+          <a className="track-sub" href={`#/artist/${slug(song.artist)}`}>{song.artist}</a>
         </div>
         <LikeButton song={song} />
       </div>
       <div className="bar-main"><Controls /><Seek song={song} /></div>
       <div className="bar-side">
-        {panel !== null && <button className="icon mode" aria-pressed={panel} onClick={onPanel} aria-label="Hiện bài đang phát và hàng chờ" title="Đang phát"><ListMusic /></button>}
+        {panel !== null && <button className="icon mode" aria-pressed={panel} onClick={onPanel} aria-label="Show the current song and the queue" title="Now playing"><ListMusic /></button>}
         <Volume />
-        <a className="icon" href="#/dang-nghe" aria-label="Toàn màn hình" title="Toàn màn hình"><Maximize2 /></a>
+        <a className="icon" href="#/playing" aria-label="Full screen" title="Full screen"><Maximize2 /></a>
       </div>
     </section>
   );
 }
 
-/** Thanh phát nhạc nổi trên điện thoại. */
+/** The floating player bar on a phone. */
 export function MiniPlayer() {
   const song = useCurrentSong();
   const t = useNow();
   if (!song) return null;
   return (
-    <section className="mini" aria-label="Trình phát" style={{ background: song.colors[0], color: textOn(song.colors[0]), '--like': 'currentColor' } as CSSProperties}>
-      <a className="mini-song" href="#/dang-nghe" aria-label={`Mở trình phát: ${song.title}, ${song.artist}`}>
+    <section className="mini" aria-label="Player" style={{ background: song.colors[0], color: textOn(song.colors[0]), '--like': 'currentColor' } as CSSProperties}>
+      <a className="mini-song" href="#/playing" aria-label={`Open the player: ${song.title}, ${song.artist}`}>
         <span className="thumb"><Cover song={song} /></span>
         <span className="grow"><span className="track-title">{song.title}</span><span className="track-sub">{song.artist}</span></span>
       </a>
@@ -113,7 +113,7 @@ export function MiniPlayer() {
 function Queue() {
   const { queue, pos } = usePlayer();
   const rest = queue.map((id, i) => ({ id, i, song: findSong(id) })).filter((x) => x.i > pos && x.song);
-  if (!rest.length) return <p className="muted">Hết danh sách sau bài này.</p>;
+  if (!rest.length) return <p className="muted">The list ends after this song.</p>;
   return (
     <ol className="queue">
       {rest.map(({ id, i, song }) => (
@@ -122,7 +122,7 @@ function Queue() {
             <span className="thumb"><Cover song={song!} /></span>
             <span className="grow"><span className="track-title">{song!.title}</span><span className="track-sub">{song!.artist}</span></span>
           </button>
-          <button className="icon" aria-label={`Bỏ ${song!.title} khỏi hàng chờ`} onClick={() => dropFromQueue(id)}><X /></button>
+          <button className="icon" aria-label={`Remove ${song!.title} from the queue`} onClick={() => dropFromQueue(id)}><X /></button>
         </li>
       ))}
     </ol>
@@ -130,29 +130,29 @@ function Queue() {
 }
 
 const Artist = ({ song }: { song: Song }) => (
-  <a className="artist-card" href={`#/nghe-si/${slug(song.artist)}`}>
+  <a className="artist-card" href={`#/artist/${slug(song.artist)}`}>
     <span className="row-art round"><Cover song={song} /></span>
-    <span className="grow"><strong>{song.artist}</strong><span className="track-sub wrap">{aboutArtist(song.artist) || 'Mở trang nghệ sĩ'}</span></span>
+    <span className="grow"><strong>{song.artist}</strong><span className="track-sub wrap">{aboutArtist(song.artist) || 'Go to artist'}</span></span>
   </a>
 );
 
-/** Cột phải trên màn hình rộng: bài đang phát, nghệ sĩ và các bài kế tiếp. */
+/** The right column on a wide screen: the current song, its artist and what comes next. */
 export function NowPanel({ onClose }: { onClose: () => void }) {
   const song = useCurrentSong();
   const { from } = usePlayer();
   if (!song) return null;
   return (
-    <aside className="now" aria-label="Đang phát">
-      <header><h2 className="grow">{from?.name ?? 'Đang phát'}</h2><button className="icon" onClick={onClose} aria-label="Đóng cột này"><X /></button></header>
+    <aside className="now" aria-label="Now playing">
+      <header><h2 className="grow">{from?.name ?? 'Now playing'}</h2><button className="icon" onClick={onClose} aria-label="Close this column"><X /></button></header>
       <div className="now-disc" style={{ background: song.colors[0], '--ground': song.colors[0], color: textOn(song.colors[0]) } as CSSProperties}>
         <span className="needle" aria-hidden="true" /><Disc key={song.id} song={song} live />
       </div>
       <div className="now-title">
-        <div className="grow"><a className="now-name" href="#/dang-nghe">{song.title}</a><a className="track-sub" href={`#/nghe-si/${slug(song.artist)}`}>{song.artist}</a></div>
+        <div className="grow"><a className="now-name" href="#/playing">{song.title}</a><a className="track-sub" href={`#/artist/${slug(song.artist)}`}>{song.artist}</a></div>
         <LikeButton song={song} />
       </div>
       <Artist song={song} />
-      <h2>Tiếp theo</h2>
+      <h2>Up next</h2>
       <Queue />
     </aside>
   );
@@ -161,22 +161,22 @@ export function NowPanel({ onClose }: { onClose: () => void }) {
 export function PlayerScreen() {
   const song = useCurrentSong();
   const { from } = usePlayer();
-  useTitle(song?.title ?? 'Trình phát');
+  useTitle(song?.title ?? 'Player');
   if (!song) {
-    return <div className="page"><h1>Chưa phát bài nào</h1><p><a className="btn" href="#/">Chọn bài ở trang chủ</a></p></div>;
+    return <div className="page"><h1>Nothing is playing</h1><p><a className="btn" href="#/">Pick a song on Home</a></p></div>;
   }
   return (
     <div className="player" style={{ '--ground': song.colors[0], color: textOn(song.colors[0]) } as CSSProperties}>
       <header>
-        <button className="icon" onClick={() => back('/')} aria-label="Thu nhỏ trình phát"><ChevronDown /></button>
-        <p className="grow">{from && !from.to.startsWith('/#') ? <><span>Đang phát từ {from.kind.toLowerCase()}</span><a href={`#${from.to}`}>{from.name}</a></> : <a href="#/">Đang phát</a>}</p>
-        <button className="icon" aria-label="Tuỳ chọn cho bài này" onClick={(e) => openDialog(<SongMenu song={song} />, anchorOf(e))}><MoreHorizontal /></button>
+        <button className="icon" onClick={() => back('/')} aria-label="Minimise the player"><ChevronDown /></button>
+        <p className="grow">{from && !from.to.startsWith('/#') ? <><span>Playing from {from.kind.toLowerCase()}</span><a href={`#${from.to}`}>{from.name}</a></> : <a href="#/">Now playing</a>}</p>
+        <button className="icon" aria-label="Options for this song" onClick={(e) => openDialog(<SongMenu song={song} />, anchorOf(e))}><MoreHorizontal /></button>
       </header>
       <div className="player-main">
         <div className="deck"><span className="needle" aria-hidden="true" /><Disc key={song.id} song={song} live /></div>
         <div className="player-panel">
           <div className="player-title">
-            <div className="grow"><h1>{song.title}</h1><a href={`#/nghe-si/${slug(song.artist)}`}>{song.artist}</a></div>
+            <div className="grow"><h1>{song.title}</h1><a href={`#/artist/${slug(song.artist)}`}>{song.artist}</a></div>
             <LikeButton song={song} />
           </div>
           <Seek song={song} />
@@ -184,8 +184,8 @@ export function PlayerScreen() {
         </div>
       </div>
       <div className="player-more">
-        <section><h2>Tiếp theo</h2><Queue /></section>
-        <section><h2>Về nghệ sĩ</h2><Artist song={song} /></section>
+        <section><h2>Up next</h2><Queue /></section>
+        <section><h2>About the artist</h2><Artist song={song} /></section>
       </div>
     </div>
   );

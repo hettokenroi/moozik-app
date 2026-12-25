@@ -5,7 +5,7 @@ const path = () => {
   try {
     return decodeURI(raw) || '/';
   } catch {
-    // Đường dẫn bị cắt hỏng thì hiện trang "Không có trang này", không để app đứng im.
+    // If the link is broken, show the "page not found" page instead of freezing.
     return raw;
   }
 };
@@ -15,7 +15,7 @@ let clicked = false;
 let depth = 0;
 let view: HTMLElement | null = null;
 
-/** Vùng nội dung ở giữa tự cuộn riêng, nên phải nhớ vị trí cuộn của nó thay vì của cả trang. */
+/** The middle area scrolls on its own, so its position has to be remembered instead of the whole page's. */
 export function watch(el: HTMLElement | null) {
   view = el;
   el?.addEventListener('scroll', () => scrolls.set(current, el.scrollTop), { passive: true });
@@ -23,7 +23,7 @@ export function watch(el: HTMLElement | null) {
 
 document.addEventListener('click', (e) => {
   const a = (e.target as Element).closest?.<HTMLAnchorElement>('a[href^="#/"]');
-  // Mở ở tab khác, hoặc bấm vào đúng trang đang xem, thì trang này không chuyển đi đâu.
+  // Opening in another tab, or clicking the page already open, doesn't move this page anywhere.
   if (a && a.hash !== (location.hash || '#/') && !e.ctrlKey && !e.metaKey && !e.shiftKey) clicked = true;
 }, true);
 
@@ -43,7 +43,7 @@ export function go(to: string) {
   location.hash = to;
 }
 
-/** Gọi sau khi màn hình mới hiện ra: mở mới thì lên đầu trang, bấm Quay lại thì về đúng chỗ cũ. */
+/** Call after a new screen appears: a new page starts at the top, and Back returns to the old spot. */
 export function settle(route: string) {
   const forward = clicked;
   clicked = false;

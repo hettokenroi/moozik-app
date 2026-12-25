@@ -19,7 +19,7 @@ import vn.music143.R;
 import vn.music143.dao.Fail;
 import vn.music143.databinding.DialogFieldsBinding;
 
-/** Hộp thoại hỏi lại và hộp thoại có ô nhập. */
+/** Confirmation dialogs and dialogs with fields. */
 final class Dialogs {
     private Dialogs() {}
 
@@ -28,7 +28,7 @@ final class Dialogs {
     static final int PASSWORD = InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD;
 
     static void confirm(Activity a, String title, String text, String action, Runnable yes) {
-        AlertDialog d = new MaterialAlertDialogBuilder(a).setTitle(title).setMessage(text).setNegativeButton("Huỷ", null).setPositiveButton(action, (x, y) -> yes.run()).show();
+        AlertDialog d = new MaterialAlertDialogBuilder(a).setTitle(title).setMessage(text).setNegativeButton("Cancel", null).setPositiveButton(action, (x, y) -> yes.run()).show();
         d.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(Ui.color(a, R.color.danger));
     }
 
@@ -37,7 +37,7 @@ final class Dialogs {
     }
 
     interface Save {
-        /** Lưu xong thì gọi {@code done}: có lỗi thì hộp thoại ở lại và báo lỗi, không thì đóng. */
+        /** Calls {@code done} after saving: on an error the dialog stays and shows it, otherwise it closes. */
         void save(Form form, Fail.Done done);
     }
 
@@ -93,7 +93,7 @@ final class Dialogs {
         }
 
         void show(Save save) {
-            AlertDialog d = new MaterialAlertDialogBuilder(a).setTitle(title).setView(ui.getRoot()).setNegativeButton("Huỷ", null).setPositiveButton(action, null).create();
+            AlertDialog d = new MaterialAlertDialogBuilder(a).setTitle(title).setView(ui.getRoot()).setNegativeButton("Cancel", null).setPositiveButton(action, null).create();
             if (!boxes.isEmpty()) d.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
             d.show();
             Button ok = d.getButton(AlertDialog.BUTTON_POSITIVE);

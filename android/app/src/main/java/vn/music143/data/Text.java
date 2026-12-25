@@ -5,19 +5,24 @@ import android.graphics.Color;
 import java.text.Normalizer;
 import java.util.Locale;
 
-/** Các hàm nhỏ xử lý chữ và màu. */
+/** Small helpers for text and colours. */
 public final class Text {
     private Text() {}
 
-    /** Bỏ dấu để gõ "dem thanh" vẫn ra "Đêm thánh". */
+    /** Drops accents, so typing "fur elise" still finds "Für Elise". */
     public static String fold(String s) {
-        return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("[\\u0300-\\u036f]", "").replace('đ', 'd').replace('Đ', 'D').toLowerCase(Locale.ROOT);
+        return Normalizer.normalize(s, Normalizer.Form.NFD).replaceAll("[\\u0300-\\u036f]", "").replace('\u0111', 'd').replace('\u0110', 'D').toLowerCase(Locale.ROOT);
     }
 
-    /** "Erik Satie" thành "erik-satie", dùng làm địa chỉ trang nghệ sĩ. */
+    /** Turns "Erik Satie" into "erik-satie", used as the address of the artist page. */
     public static String slug(String s) {
         String r = fold(s).replaceAll("[^a-z0-9]+", "-").replaceAll("^-|-$", "");
-        return r.isEmpty() ? "khac" : r;
+        return r.isEmpty() ? "other" : r;
+    }
+
+    /** 1 song, 2 songs, 1,200 songs. */
+    public static String many(long n, String what) {
+        return String.format(Locale.ENGLISH, "%,d %s%s", n, what, n == 1 ? "" : "s");
     }
 
     public static String clock(double seconds) {
@@ -33,7 +38,7 @@ public final class Text {
         return String.format(Locale.ROOT, "#%06x", color & 0xffffff);
     }
 
-    /** Màu chữ đọc rõ nhất trên nền cho trước. */
+    /** The text colour that reads best on a given background. */
     public static int on(int ground) {
         double l = Color.luminance(ground | 0xff000000);
         return 1.05 / (l + 0.05) > (l + 0.05) / 0.058 ? Color.WHITE : 0xff16171d;

@@ -42,7 +42,7 @@ import vn.music143.model.Place;
 import vn.music143.model.Playlist;
 import vn.music143.model.Song;
 
-/** Bài hát: lượt nghe, chỗ nghe dở, và nhạc người dùng tự thêm. */
+/** Songs: plays, the last position, and the music people add. */
 public final class SongDao {
     private SongDao() {}
 
@@ -52,14 +52,14 @@ public final class SongDao {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     private static final Set<String> uploading = new HashSet<>();
 
-    /* ---------- Nghe nhạc ---------- */
+    /* ---------- Listening ---------- */
 
     public static void countPlay(Song song) {
         if (Store.user() == null) return;
         WriteBatch batch = Store.db().batch();
         batch.update(Store.userDoc(), FieldPath.of("plays", song.id), FieldValue.increment(1));
         if (!song.mine) batch.set(Store.db().collection("stats").document(song.id), UserDao.map("plays", FieldValue.increment(1)), SetOptions.merge());
-        batch.commit().addOnFailureListener(e -> Log.e("SongDao", "Không ghi được lượt nghe", e));
+        batch.commit().addOnFailureListener(e -> Log.e("SongDao", "Couldn't save the play", e));
         Store s = Store.get();
         s.allPlays = FavoriteDao.add(s.allPlays, song.id, 1);
         s.changed();
@@ -83,10 +83,10 @@ public final class SongDao {
     }
 
     public static void savePlace(Place from) {
-        if (from != null && !from.to.startsWith("/#") && !from.to.startsWith("/tim")) UserDao.save(UserDao.map("places", front(Store.get().places, from.to, 12)));
+        if (from != null && !from.to.startsWith("/#") && !from.to.startsWith("/search")) UserDao.save(UserDao.map("places", front(Store.get().places, from.to, 12)));
     }
 
-    /* ---------- File nhạc ---------- */
+    /* ---------- Music files ---------- */
 
     private static File file(String id) {
         return new File(new File(App.context().getFilesDir(), "music"), id);
@@ -103,27 +103,27 @@ public final class SongDao {
         return FirebaseStorage.getInstance().getReference(s.shared ? "library/" + s.id : "music/" + Store.user().getUid() + "/" + s.id);
     }
 
-    /** Tìm file để phát. Trình phát nhạc gọi ở luồng riêng, nên được phép chờ mạng. */
+    /** Finds the file to play. The player calls this on its own thread, so waiting for the network is fine. */
     public static Uri locate(String id) throws IOException {
         Song s = Store.get().find(id);
-        if (s == null) throw new IOException("Không có bài " + id);
+        if (s == null) throw new IOException("No song called " + id);
         if (s.asset != null) return Uri.parse("asset:///" + s.asset);
         if (file(id).exists()) return Uri.fromFile(file(id));
-        if (!s.cloud || Store.user() == null) throw new IOException("File không có trên máy này");
+        if (!s.cloud || Store.user() == null) throw new IOException("The file is not on this device");
         try {
             return Tasks.await(remote(s).getDownloadUrl());
         } catch (ExecutionException | InterruptedException e) {
-            throw new IOException("Không lấy được file từ Firebase", e);
+            throw new IOException("Couldn't get the file from Firebase", e);
         }
     }
 
     static void deleteFiles(Song s) {
         File f = file(s.id);
-        if (f.exists() && !f.delete()) Log.w("SongDao", "Không xoá được " + f);
-        if (s.cloud) remote(s).delete().addOnFailureListener(e -> Log.w("SongDao", "Không xoá được file trên Firebase", e));
+        if (f.exists() && !f.delete()) Log.w("SongDao", "Couldn't delete " + f);
+        if (s.cloud) remote(s).delete().addOnFailureListener(e -> Log.w("SongDao", "Couldn't delete the file on Firebase", e));
     }
 
-    /* ---------- Nhạc tự thêm ---------- */
+    /* ---------- The person's own music ---------- */
 
     public interface Imported {
         void done(int added, List<String> failed);
@@ -138,12 +138,12 @@ public final class SongDao {
             for (Uri uri : files) {
                 String name = nameOf(uri);
                 try {
-                    if (added >= room) throw new IOException("Đã đủ " + MAX_SONGS + " bài");
+                    if (added >= room) throw new IOException("Already at " + MAX_SONGS + " songs");
                     Song s = read(uri, name);
                     MAIN.post(() -> publish(s, owner));
                     added++;
                 } catch (IOException | RuntimeException e) {
-                    Log.w("SongDao", "Không thêm được " + name, e);
+                    Log.w("SongDao", "Couldn't add " + name, e);
                     failed.add(name);
                 }
             }
@@ -156,10 +156,10 @@ public final class SongDao {
         try (Cursor c = App.context().getContentResolver().query(uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
             if (c != null && c.moveToFirst() && c.getString(0) != null) return c.getString(0);
         } catch (RuntimeException ignored) {
-            // Có nơi không cho biết tên file.
+            // Some apps don't share the file name.
         }
         String last = uri.getLastPathSegment();
-        return last == null ? "Bài mới" : last;
+        return last == null ? "New song" : last;
     }
 
     private static Song read(Uri uri, String name) throws IOException {
@@ -169,13 +169,13 @@ public final class SongDao {
         s.id = "mine-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         File to = file(s.id);
         File dir = to.getParentFile();
-        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Không tạo được thư mục nhạc");
+        if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("Couldn't create the music folder");
         try (InputStream in = files.openInputStream(uri); OutputStream out = new FileOutputStream(to)) {
-            if (in == null) throw new IOException("Không mở được file");
+            if (in == null) throw new IOException("Couldn't open the file");
             byte[] buf = new byte[65536];
             for (int n; (n = in.read(buf)) > 0; ) {
                 s.size += n;
-                if (s.size > MAX_BYTES) throw new IOException("File quá 25 MB");
+                if (s.size > MAX_BYTES) throw new IOException("The file is over 25 MB");
                 out.write(buf, 0, n);
             }
         } catch (IOException | RuntimeException e) {
@@ -192,7 +192,7 @@ public final class SongDao {
         if (base.isEmpty()) base = name;
         int cut = base.indexOf(" - ");
         s.title = clip(cut > 0 && !base.substring(cut + 3).trim().isEmpty() ? base.substring(cut + 3).trim() : base);
-        s.artist = clip(cut > 0 ? base.substring(0, cut).trim() : "Chưa rõ nghệ sĩ");
+        s.artist = clip(cut > 0 ? base.substring(0, cut).trim() : "Unknown artist");
         s.colors = Catalog.paletteFor(base);
         s.at = System.currentTimeMillis();
         s.mine = true;
@@ -217,7 +217,7 @@ public final class SongDao {
         batch.commit().addOnFailureListener(UserDao::refused);
     }
 
-    /** Tải lên những bài còn nằm lại trên máy này, ví dụ vì lúc thêm bị mất mạng. */
+    /** Uploads songs still waiting on this device, for example because the connection dropped while adding them. */
     public static void uploadRest() {
         if (!App.UPLOAD || Store.user() == null) return;
         for (Song s : Store.get().mine) {
@@ -227,13 +227,13 @@ public final class SongDao {
                     .onSuccessTask(x -> doc.update("cloud", true))
                     .addOnCompleteListener(t -> {
                         uploading.remove(s.id);
-                        if (!t.isSuccessful()) Log.w("SongDao", "Chưa tải lên được " + s.title, t.getException());
+                        if (!t.isSuccessful()) Log.w("SongDao", "Couldn't upload yet: " + s.title, t.getException());
                     });
         }
     }
 
     public static void edit(Song s, String title, String artist, String genre) {
-        Map<String, Object> m = UserDao.map("title", clip(title.trim()), "artist", artist.trim().isEmpty() ? "Chưa rõ nghệ sĩ" : clip(artist.trim()), "genre", genre);
+        Map<String, Object> m = UserDao.map("title", clip(title.trim()), "artist", artist.trim().isEmpty() ? "Unknown artist" : clip(artist.trim()), "genre", genre);
         Store.under("songs").document(s.id).update(m).addOnFailureListener(UserDao::refused);
     }
 

@@ -2,7 +2,7 @@ import {
   Check, Clock3, CloudOff, Disc3, Heart, ListEnd, ListPlus, MicVocal, MoreHorizontal, Pencil, Play, Plus, Trash2, Upload, X,
 } from 'lucide-react';
 import { useRef, useState } from 'react';
-import { albums, clock, genres, slug } from '../catalog';
+import { albums, clock, genres, many, slug } from '../catalog';
 import { dropFromQueue, playList, playNext, useCurrentSong, usePlayer } from '../player';
 import { go } from '../router';
 import {
@@ -17,13 +17,13 @@ import { Field } from './Field';
 export function LikeButton({ song }: { song: Song }) {
   const liked = useStore().data.likes.includes(song.id);
   return (
-    <button className="icon like" aria-pressed={liked} aria-label={`Thích ${song.title}`} onClick={() => toggleLike(song.id)}>
+    <button className="icon like" aria-pressed={liked} aria-label={`Like ${song.title}`} onClick={() => toggleLike(song.id)}>
       <Heart fill={liked ? 'currentColor' : 'none'} />
     </button>
   );
 }
 
-/* ---------- Hộp thoại ---------- */
+/* ---------- Dialogs ---------- */
 
 function NameForm({ title, action, initial = '', onSave }: { title: string; action: string; initial?: string; onSave: (name: string) => void }) {
   const [name, setName] = useState(initial);
@@ -32,15 +32,15 @@ function NameForm({ title, action, initial = '', onSave }: { title: string; acti
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (!name.trim()) return setError('Nhập tên playlist trước đã.');
+        if (!name.trim()) return setError('Enter a playlist name first.');
         onSave(name);
         closeDialog();
       }}
     >
       <DialogTitle>{title}</DialogTitle>
-      <Field label="Tên playlist" value={name} onChange={(e) => setName(e.target.value)} error={error} maxLength={60} data-first />
+      <Field label="Playlist name" value={name} onChange={(e) => setName(e.target.value)} error={error} maxLength={60} data-first />
       <div className="actions">
-        <button type="button" className="btn quiet" onClick={closeDialog}>Huỷ</button>
+        <button type="button" className="btn quiet" onClick={closeDialog}>Cancel</button>
         <button className="btn">{action}</button>
       </div>
     </form>
@@ -53,7 +53,7 @@ function Confirm({ title, text, action, onYes }: { title: string; text: string; 
       <DialogTitle>{title}</DialogTitle>
       <p>{text}</p>
       <div className="actions">
-        <button className="btn quiet" onClick={closeDialog} data-first>Huỷ</button>
+        <button className="btn quiet" onClick={closeDialog} data-first>Cancel</button>
         <button className="btn danger" onClick={() => { onYes(); closeDialog(); }}>{action}</button>
       </div>
     </>
@@ -61,9 +61,9 @@ function Confirm({ title, text, action, onYes }: { title: string; text: string; 
 }
 
 export const newPlaylist = () =>
-  openDialog(<NameForm title="Tạo playlist" action="Tạo playlist" onSave={(n) => go(`/playlist/${createPlaylist(n).id}`)} />);
+  openDialog(<NameForm title="New playlist" action="Create playlist" onSave={(n) => go(`/playlist/${createPlaylist(n).id}`)} />);
 
-/** Nút "Tạo": playlist mới, hoặc đưa nhạc từ máy lên. */
+/** The "Create" button: a new playlist, or music from this device. */
 export function CreateMenu() {
   const { admin } = useStore();
   const file = useRef<HTMLInputElement>(null);
@@ -74,11 +74,11 @@ export function CreateMenu() {
   };
   return (
     <>
-      <DialogTitle>Tạo mới</DialogTitle>
+      <DialogTitle>Create</DialogTitle>
       <ul className="menu">
-        <li><button onClick={newPlaylist} data-first><ListPlus /><span className="grow">Playlist<small>Gom các bài bạn hay nghe cùng nhau</small></span></button></li>
-        <li><button onClick={() => pick(false)}><Upload /><span className="grow">Thêm nhạc từ máy<small>MP3, M4A, WAV. Chỉ mình bạn nghe được</small></span></button></li>
-        {admin && canUpload && <li><button onClick={() => pick(true)}><Upload /><span className="grow">Đưa nhạc vào kho chung<small>Mọi người dùng app đều nghe được</small></span></button></li>}
+        <li><button onClick={newPlaylist} data-first><ListPlus /><span className="grow">Playlist<small>Group songs you like to play together</small></span></button></li>
+        <li><button onClick={() => pick(false)}><Upload /><span className="grow">Add music from this device<small>MP3, M4A or WAV. Only you can hear it</small></span></button></li>
+        {admin && canUpload && <li><button onClick={() => pick(true)}><Upload /><span className="grow">Add to the shared library<small>Everyone using the app can hear it</small></span></button></li>}
       </ul>
       <input
         ref={file} type="file" accept="audio/*" multiple hidden
@@ -86,10 +86,10 @@ export function CreateMenu() {
           const files = [...(e.target.files ?? [])];
           if (!files.length) return;
           closeDialog();
-          go(shared.current ? '/the-loai/other' : '/nhac-cua-toi');
-          toast(files.length > 1 ? `Đang thêm ${files.length} bài…` : 'Đang thêm bài…');
+          go(shared.current ? '/genre/other' : '/my-music');
+          toast(files.length > 1 ? `Adding ${files.length} songs…` : 'Adding the song…');
           const { added, failed } = await importFiles(files, shared.current);
-          toast([added && `Đã thêm ${added} bài.`, failed.length && `Không thêm được: ${failed.join(', ')}.`].filter(Boolean).join(' '));
+          toast([added && `Added ${many(added, 'song')}.`, failed.length && `Couldn't add: ${failed.join(', ')}.`].filter(Boolean).join(' '));
         }}
       />
     </>
@@ -100,17 +100,17 @@ function AddToPlaylist({ song }: { song: Song }) {
   const { playlists } = useStore().data;
   return (
     <>
-      <DialogTitle>Thêm vào playlist</DialogTitle>
+      <DialogTitle>Add to playlist</DialogTitle>
       <p className="muted">{song.title}</p>
       <ul className="menu">
         <li>
           <button
             data-first
             onClick={() => openDialog(
-              <NameForm title="Tạo playlist" action="Tạo playlist" onSave={(n) => { createPlaylist(n, [song.id]); toast(`Đã tạo "${n.trim()}" với bài này.`); }} />,
+              <NameForm title="New playlist" action="Create playlist" onSave={(n) => { createPlaylist(n, [song.id]); toast(`Created "${n.trim()}" with this song.`); }} />,
             )}
           >
-            <Plus /> Tạo playlist mới
+            <Plus /> New playlist
           </button>
         </li>
         {playlists.map((p) => {
@@ -120,13 +120,13 @@ function AddToPlaylist({ song }: { song: Song }) {
               <button aria-pressed={has} onClick={() => (has ? removeFromPlaylist(p.id, song.id) : addToPlaylist(p.id, song.id))}>
                 <span className="thumb"><PlaylistCover songs={pickSongs(p.songs)} /></span>
                 <span className="grow">{p.name}</span>
-                {has && <Check aria-label="Đã có trong playlist" />}
+                {has && <Check aria-label="Already in this playlist" />}
               </button>
             </li>
           );
         })}
       </ul>
-      <div className="actions"><button className="btn" onClick={closeDialog}>Xong</button></div>
+      <div className="actions"><button className="btn" onClick={closeDialog}>Done</button></div>
     </>
   );
 }
@@ -138,16 +138,16 @@ function EditSong({ song }: { song: Song }) {
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (!f.title.trim()) return setError('Bài hát cần có tên.');
-        void editSong(song, { title: f.title.trim(), artist: f.artist.trim() || 'Chưa rõ nghệ sĩ', genre: f.genre });
+        if (!f.title.trim()) return setError('The song needs a title.');
+        void editSong(song, { title: f.title.trim(), artist: f.artist.trim() || 'Unknown artist', genre: f.genre });
         closeDialog();
       }}
     >
-      <DialogTitle>Sửa thông tin bài hát</DialogTitle>
-      <Field label="Tên bài" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} error={error} maxLength={200} data-first />
-      <Field label="Nghệ sĩ" value={f.artist} onChange={(e) => setF({ ...f, artist: e.target.value })} maxLength={200} />
+      <DialogTitle>Edit song details</DialogTitle>
+      <Field label="Title" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} error={error} maxLength={200} data-first />
+      <Field label="Artist" value={f.artist} onChange={(e) => setF({ ...f, artist: e.target.value })} maxLength={200} />
       <div className="field">
-        <label htmlFor="genre">Thể loại</label>
+        <label htmlFor="genre">Genre</label>
         <div className="field-box">
           <select id="genre" value={f.genre} onChange={(e) => setF({ ...f, genre: e.target.value })}>
             {genres.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}
@@ -155,8 +155,8 @@ function EditSong({ song }: { song: Song }) {
         </div>
       </div>
       <div className="actions">
-        <button type="button" className="btn quiet" onClick={closeDialog}>Huỷ</button>
-        <button className="btn">Lưu bài hát</button>
+        <button type="button" className="btn quiet" onClick={closeDialog}>Cancel</button>
+        <button className="btn">Save song</button>
       </div>
     </form>
   );
@@ -167,17 +167,17 @@ export function PlaylistMenu({ id, name, leave }: { id: string; name: string; le
     <>
       <DialogTitle>{name}</DialogTitle>
       <ul className="menu">
-        <li><button data-first onClick={() => openDialog(<NameForm title="Đổi tên playlist" action="Lưu tên mới" initial={name} onSave={(n) => renamePlaylist(id, n)} />)}><Pencil /> Đổi tên</button></li>
+        <li><button data-first onClick={() => openDialog(<NameForm title="Rename playlist" action="Save name" initial={name} onSave={(n) => renamePlaylist(id, n)} />)}><Pencil /> Rename</button></li>
         <li>
           <button
             onClick={() => openDialog(
               <Confirm
-                title="Xoá playlist?" text={`"${name}" sẽ bị xoá. Các bài hát trong đó vẫn còn trong app.`} action="Xoá playlist"
-                onYes={() => { leave(); void deletePlaylist(id); toast(`Đã xoá "${name}".`); }}
+                title="Delete playlist?" text={`"${name}" will be deleted. Its songs will stay in the app.`} action="Delete playlist"
+                onYes={() => { leave(); void deletePlaylist(id); toast(`Deleted "${name}".`); }}
               />,
             )}
           >
-            <Trash2 /> Xoá playlist
+            <Trash2 /> Delete playlist
           </button>
         </li>
       </ul>
@@ -196,31 +196,31 @@ export function SongMenu({ song, playlist }: { song: Song; playlist?: string }) 
       <div className="menu-head">
         <span className="thumb"><Cover song={song} /></span>
         <div className="grow"><DialogTitle>{song.title}</DialogTitle><p className="muted">{song.artist}</p></div>
-        <button className="icon" onClick={closeDialog} aria-label="Đóng"><X /></button>
+        <button className="icon" onClick={closeDialog} aria-label="Close"><X /></button>
       </div>
       <ul className="menu">
-        <li><button onClick={() => openDialog(<AddToPlaylist song={song} />)}><ListPlus /> Thêm vào playlist</button></li>
-        <li><button onClick={() => { toggleLike(song.id); closeDialog(); }}><Heart fill={liked ? 'currentColor' : 'none'} /> {liked ? 'Bỏ thích' : 'Thích bài này'}</button></li>
-        {hasQueue && <li><button onClick={() => { playNext(song.id); closeDialog(); }}><ListEnd /> Phát tiếp theo</button></li>}
-        <li><button onClick={() => go(`/nghe-si/${slug(song.artist)}`)}><MicVocal /> Mở trang nghệ sĩ</button></li>
-        {album && <li><button onClick={() => go(`/album/${album.id}`)}><Disc3 /> Mở album</button></li>}
+        <li><button onClick={() => openDialog(<AddToPlaylist song={song} />)}><ListPlus /> Add to playlist</button></li>
+        <li><button onClick={() => { toggleLike(song.id); closeDialog(); }}><Heart fill={liked ? 'currentColor' : 'none'} /> {liked ? 'Unlike' : 'Like this song'}</button></li>
+        {hasQueue && <li><button onClick={() => { playNext(song.id); closeDialog(); }}><ListEnd /> Play next</button></li>}
+        <li><button onClick={() => go(`/artist/${slug(song.artist)}`)}><MicVocal /> Go to artist</button></li>
+        {album && <li><button onClick={() => go(`/album/${album.id}`)}><Disc3 /> Go to album</button></li>}
         {playlist && (
-          <li><button onClick={() => { void removeFromPlaylist(playlist, song.id); closeDialog(); toast(`Đã bỏ "${song.title}" khỏi playlist.`); }}><X /> Bỏ khỏi playlist này</button></li>
+          <li><button onClick={() => { void removeFromPlaylist(playlist, song.id); closeDialog(); toast(`Removed "${song.title}" from the playlist.`); }}><X /> Remove from this playlist</button></li>
         )}
         {own && (
           <>
-            <li><button onClick={() => openDialog(<EditSong song={song} />)}><Pencil /> Sửa thông tin</button></li>
+            <li><button onClick={() => openDialog(<EditSong song={song} />)}><Pencil /> Edit details</button></li>
             <li>
               <button
                 onClick={() => openDialog(
                   <Confirm
-                    title="Xoá bài hát?" action="Xoá bài hát"
-                    text={song.shared ? `"${song.title}" sẽ bị xoá khỏi kho chung, không ai nghe được nữa.` : `"${song.title}" sẽ bị xoá khỏi app và mọi playlist. File gốc trên máy bạn vẫn còn.`}
+                    title="Delete song?" action="Delete song"
+                    text={song.shared ? `"${song.title}" will be deleted from the shared library and nobody will be able to play it.` : `"${song.title}" will be deleted from the app and every playlist. The original file on your device stays.`}
                     onYes={() => { dropFromQueue(song.id); void removeSong(song); }}
                   />,
                 )}
               >
-                <Trash2 /> Xoá khỏi app
+                <Trash2 /> Delete from the app
               </button>
             </li>
           </>
@@ -230,13 +230,13 @@ export function SongMenu({ song, playlist }: { song: Song; playlist?: string }) 
   );
 }
 
-/* ---------- Bảng bài hát ---------- */
+/* ---------- Song table ---------- */
 
 function State({ song }: { song: Song }) {
   const { uploading, here } = useStore();
   const pct = uploading[song.id];
-  if (pct !== undefined) return <>Đang tải lên {pct}%</>;
-  if (song.mine && !song.cloud) return <><CloudOff aria-hidden="true" /> {here.has(song.id) ? 'Chỉ có trên máy này' : 'Chỉ có trên máy đã thêm'}, {song.artist}</>;
+  if (pct !== undefined) return <>Uploading {pct}%</>;
+  if (song.mine && !song.cloud) return <><CloudOff aria-hidden="true" /> {here.has(song.id) ? 'Only on this device' : 'Only on the device that added it'}, {song.artist}</>;
   return <>{song.artist}</>;
 }
 
@@ -244,11 +244,11 @@ interface TableProps {
   songs: Song[];
   from: Place;
   playlist?: string;
-  /** Hiện cột tổng lượt nghe của mọi người. */
+  /** Shows the column with everyone's total plays. */
   plays?: boolean;
-  /** Rút gọn: không có dòng tiêu đề và cột album. */
+  /** Compact: no header row and no album column. */
   brief?: boolean;
-  /** Cả danh sách sẽ phát, khi bảng chỉ hiện một phần. */
+  /** The full list to play, when the table only shows part of it. */
   list?: string[];
 }
 
@@ -261,7 +261,7 @@ export function SongTable({ songs, from, playlist, plays, brief, list }: TablePr
     <div className={`table${brief ? ' brief' : ''}${plays ? ' with-plays' : ''}`}>
       {!brief && (
         <div className="track track-head" aria-hidden="true">
-          <span className="track-play"><span className="track-no">#</span>Tiêu đề</span><span className="col-album">Album</span>{plays && <span className="col-plays">Lượt nghe</span>}<span className="gap" /><Clock3 className="col-time" /><span className="gap" />
+          <span className="track-play"><span className="track-no">#</span>Title</span><span className="col-album">Album</span>{plays && <span className="col-plays">Plays</span>}<span className="gap" /><Clock3 className="col-time" /><span className="gap" />
         </div>
       )}
       <ol>
@@ -282,11 +282,11 @@ export function SongTable({ songs, from, playlist, plays, brief, list }: TablePr
                 <span className="thumb"><Cover song={s} /></span>
                 <span className="grow"><span className="track-title">{s.title}</span><span className="track-sub"><State song={s} /></span></span>
               </button>
-              <span className="col-album">{album ? <a href={`#/album/${album.id}`}>{album.name}</a> : s.mine ? <a href="#/nhac-cua-toi">Nhạc của tôi</a> : null}</span>
-              {plays && <span className="col-plays">{(stats.plays[s.id] ?? 0).toLocaleString('vi-VN')}</span>}
+              <span className="col-album">{album ? <a href={`#/album/${album.id}`}>{album.name}</a> : s.mine ? <a href="#/my-music">My music</a> : null}</span>
+              {plays && <span className="col-plays">{(stats.plays[s.id] ?? 0).toLocaleString('en-US')}</span>}
               <LikeButton song={s} />
               <span className="col-time">{clock(s.duration)}</span>
-              <button className="icon more" aria-label={`Tuỳ chọn cho ${s.title}`} onClick={menu}><MoreHorizontal /></button>
+              <button className="icon more" aria-label={`Options for ${s.title}`} onClick={menu}><MoreHorizontal /></button>
             </li>
           );
         })}

@@ -3,21 +3,21 @@ package vn.music143.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Album, playlist, nghệ sĩ, thể loại, bài đã thích... đều là một nhóm bài có trang riêng. */
+/** Albums, playlists, artists, genres, liked songs... are all a group of songs with its own page. */
 public class SongGroup {
     public String to;
     public String kind;
     public String name;
     public String sub;
     public List<Song> songs = new ArrayList<>();
-    /** Bài lấy bìa và màu nền cho trang. */
+    /** The song whose cover and colours the page uses. */
     public Song face;
     public boolean round;
-    /** Bìa ghép từ bốn bài đầu. */
+    /** A cover made from the first four songs. */
     public boolean mosaic;
-    /** "heart" hoặc "up": bìa vẽ sẵn của hai danh sách cố định. */
+    /** "heart" or "up": the ready-made covers of the two fixed lists. */
     public String sign;
-    /** Khoá để lưu album hoặc theo dõi nghệ sĩ. */
+    /** The key for saving an album or following an artist. */
     public String key;
 
     public SongGroup(String to, String kind, String name) {

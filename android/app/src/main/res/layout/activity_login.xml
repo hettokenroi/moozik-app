@@ -2,17 +2,17 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal" android:padding="24dp">
         <ImageView android:layout_width="112dp" android:layout_height="112dp" android:layout_marginTop="24dp" android:src="@drawable/logo" android:importantForAccessibility="no" />
-        <TextView style="@style/Text.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:layout_marginBottom="28dp" android:text="@string/dang_nhap" android:accessibilityHeading="true" tools:targetApi="28" />
+        <TextView style="@style/Text.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:layout_marginBottom="28dp" android:text="@string/log_in" android:accessibilityHeading="true" tools:targetApi="28" />
         <com.google.android.material.textfield.TextInputLayout android:id="@+id/email" style="@style/Field" android:hint="@string/email">
             <com.google.android.material.textfield.TextInputEditText android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textEmailAddress" android:autofillHints="emailAddress" android:imeOptions="actionNext" tools:targetApi="26" />
         </com.google.android.material.textfield.TextInputLayout>
-        <com.google.android.material.textfield.TextInputLayout android:id="@+id/password" style="@style/Field" android:hint="@string/mat_khau" app:endIconMode="password_toggle">
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/password" style="@style/Field" android:hint="@string/password" app:endIconMode="password_toggle">
             <com.google.android.material.textfield.TextInputEditText android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPassword" android:autofillHints="password" android:imeOptions="actionDone" tools:targetApi="26" />
         </com.google.android.material.textfield.TextInputLayout>
         <TextView android:id="@+id/error" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:textColor="@color/danger" android:visibility="gone" android:accessibilityLiveRegion="polite" />
-        <Button android:id="@+id/login" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/dang_nhap" />
-        <Button android:id="@+id/forgot" style="@style/Button.Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/quen_mat_khau" />
-        <Button android:id="@+id/google" style="@style/Button.Line" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/tiep_tuc_voi_google" app:icon="@drawable/ic_google" app:iconGravity="textStart" app:iconTint="@null" />
-        <Button android:id="@+id/register" style="@style/Button.Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/chua_co_tai_khoan_dang_ky" />
+        <Button android:id="@+id/login" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/log_in" />
+        <Button android:id="@+id/forgot" style="@style/Button.Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/forgot_password" />
+        <Button android:id="@+id/google" style="@style/Button.Line" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/continue_with_google" app:icon="@drawable/ic_google" app:iconGravity="textStart" app:iconTint="@null" />
+        <Button android:id="@+id/register" style="@style/Button.Text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/no_account_sign_up" />
     </LinearLayout>
 </ScrollView>

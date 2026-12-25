@@ -14,19 +14,19 @@ import vn.music143.R;
 import vn.music143.data.Store;
 import vn.music143.player.Music;
 
-/** Khung chung của các trang: vẽ lại mỗi khi dữ liệu hoặc nhạc đang phát thay đổi. */
+/** The shared frame of all pages: redrawn whenever the data or the current song changes. */
 abstract class Page<B extends ViewBinding> extends Fragment {
     protected B ui;
 
     protected abstract B inflate(LayoutInflater inflater, ViewGroup parent);
 
-    /** Gắn nút bấm và adapter, chạy một lần. */
+    /** Sets up buttons and adapters. Runs once. */
     protected abstract void setup();
 
-    /** Điền dữ liệu mới nhất. */
+    /** Fills in the latest data. */
     protected abstract void render();
 
-    /** Màu nằm dưới thanh trạng thái, để chọn biểu tượng sáng hay tối. */
+    /** The colour behind the status bar, used to pick light or dark icons. */
     int ground() {
         return Ui.color(requireContext(), R.color.bg);
     }
@@ -47,7 +47,7 @@ abstract class Page<B extends ViewBinding> extends Fragment {
         setup();
         Store.get().live().observe(getViewLifecycleOwner(), s -> render());
         Music.live().observe(getViewLifecycleOwner(), n -> render());
-        // Điền ngay, để khi quay lại trang thì chỗ đang cuộn được giữ nguyên.
+        // Fill in right away, so coming back to a page keeps its scroll position.
         render();
     }
 

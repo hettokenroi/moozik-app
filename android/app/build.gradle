@@ -3,9 +3,9 @@ plugins {
     id 'com.google.gms.google-services' apply false
 }
 
-// Bản thử (-Pthu) chạy với Firebase giả lập trên máy tính, không cần google-services.json.
-def thu = project.hasProperty('thu')
-if (!thu) apply plugin: 'com.google.gms.google-services'
+// The demo build (-Pdemo) uses the Firebase emulators on your computer and needs no google-services.json.
+def demo = project.hasProperty('demo')
+if (!demo) apply plugin: 'com.google.gms.google-services'
 
 android {
     namespace = 'vn.music143'
@@ -17,8 +17,8 @@ android {
         targetSdk = 36
         versionCode = 1
         versionName = '1.0'
-        buildConfigField 'boolean', 'THU', "${thu}"
-        if (thu) {
+        buildConfigField 'boolean', 'DEMO', "${demo}"
+        if (demo) {
             resValue 'string', 'google_app_id', '1:143143143143:android:0143143143143143'
             resValue 'string', 'google_api_key', 'demo'
             resValue 'string', 'project_id', 'demo-music143'
@@ -46,7 +46,7 @@ android {
     }
 
     androidResources {
-        // Nhạc để nguyên, không nén, thì mới tua được.
+        // Music must stay uncompressed, or seeking won't work.
         noCompress 'mp3'
     }
 }
@@ -55,17 +55,17 @@ dependencies {
     implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'com.google.android.material:material:1.14.0'
 
-    // Phát nhạc, kể cả khi khoá màn hình
+    // Plays music, even with the screen locked
     implementation 'androidx.media3:media3-exoplayer:1.11.2'
     implementation 'androidx.media3:media3-session:1.11.2'
 
-    // Tài khoản, dữ liệu và file nhạc
+    // Accounts, data and music files
     implementation platform('com.google.firebase:firebase-bom:35.3.0')
     implementation 'com.google.firebase:firebase-auth'
     implementation 'com.google.firebase:firebase-firestore'
     implementation 'com.google.firebase:firebase-storage'
 
-    // Đăng nhập bằng Google
+    // Google sign-in
     implementation 'androidx.credentials:credentials:1.6.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.6.0'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.2.1'

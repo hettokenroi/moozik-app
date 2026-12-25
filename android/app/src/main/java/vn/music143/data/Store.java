@@ -38,8 +38,8 @@ import vn.music143.model.Playlist;
 import vn.music143.model.Song;
 
 /**
- * Dữ liệu đang có trên máy. Đọc từ Firestore theo thời gian thực, nên đổi ở máy này thì máy kia thấy ngay.
- * Việc ghi nằm trong các lớp DAO. Các danh sách luôn được thay mới chứ không sửa tại chỗ, để luồng phát nhạc đọc cùng lúc vẫn an toàn.
+ * The data currently on this device. It is read from Firestore in real time, so a change on one device shows up on the others at once.
+ * Writing is done in the DAO classes. Lists are always replaced, never edited in place, so the playback thread can read them safely at the same time.
  */
 public final class Store {
     public enum Phase { LOADING, OUT, IN }
@@ -61,11 +61,11 @@ public final class Store {
     private String uid;
 
     public Phase phase = Phase.LOADING;
-    public String name = "Bạn";
+    public String name = "You";
     @Nullable public String photo;
-    /** Mới nhất đứng đầu. */
+    /** Newest first. */
     public volatile List<String> likes;
-    /** "album:..." đã lưu và "artist:..." đang theo dõi. */
+    /** Saved albums as "album:..." and followed artists as "artist:...". */
     public List<String> saved;
     public List<String> recent;
     public List<String> places;
@@ -73,12 +73,12 @@ public final class Store {
     public List<Playlist> playlists;
     public volatile List<Song> mine;
     public volatile List<Song> shared;
-    /** Bài tự thêm có file nằm trên máy này. */
+    /** The person's own songs whose files are on this device. */
     public volatile Set<String> here;
     public Map<String, Long> allPlays = new HashMap<>();
     public Map<String, Long> allLikes = new HashMap<>();
     public boolean shuffle;
-    /** "off", "all" hoặc "one". */
+    /** "off", "all" or "one". */
     public String repeat;
     public long seen;
     @Nullable public Last last;
@@ -89,7 +89,7 @@ public final class Store {
     }
 
     private void clear() {
-        name = "Bạn";
+        name = "You";
         photo = null;
         likes = saved = recent = places = Collections.emptyList();
         plays = Collections.emptyMap();
@@ -104,7 +104,7 @@ public final class Store {
         arrived.clear();
     }
 
-    /** Mất mạng ngay lần đầu trên máy này: vẫn cho vào app để nghe nhạc có sẵn. */
+    /** Offline on the very first visit on this device: still open the app, so the built-in songs can be played. */
     private void late() {
         if (phase == Phase.LOADING) phase = Phase.IN;
         arrived.add("late");
@@ -119,12 +119,12 @@ public final class Store {
         live.setValue(this);
     }
 
-    /** Đã biết hết các bài, nên có thể mở lại bài nghe dở. */
+    /** All songs are known, so the last one can be reopened. */
     public boolean ready() {
         return phase == Phase.IN && (arrived.contains("late") || (arrived.contains("user") && arrived.contains("mine") && arrived.contains("shared")));
     }
 
-    /* ---------- Địa chỉ trong Firestore ---------- */
+    /* ---------- Addresses in Firestore ---------- */
 
     @Nullable
     public static FirebaseUser user() {
@@ -143,7 +143,7 @@ public final class Store {
         return userDoc().collection(name);
     }
 
-    /* ---------- Đọc dữ liệu ---------- */
+    /* ---------- Reading data ---------- */
 
     public void start() {
         FirebaseAuth.getInstance().addAuthStateListener(a -> {
@@ -168,8 +168,8 @@ public final class Store {
 
     private boolean lost(Exception e) {
         if (e == null) return false;
-        Log.e(TAG, "Không đọc được dữ liệu", e);
-        if (user() != null) App.say("Không đọc được dữ liệu từ Firebase. Kiểm tra mạng rồi mở lại app.");
+        Log.e(TAG, "Couldn't read the data", e);
+        if (user() != null) App.say("Couldn't read your data from Firebase. Check your connection and reopen the app.");
         return true;
     }
 
@@ -205,7 +205,7 @@ public final class Store {
             mine = songs(s.getDocuments(), true);
             arrived.add("mine");
             changed();
-            // Storage chỉ nhận file khi Firestore đã ghi nhận bài, nên đợi máy chủ xác nhận rồi mới tải lên.
+            // Storage only accepts a file once Firestore knows about the song, so wait for the server before uploading.
             if (!s.getMetadata().hasPendingWrites()) SongDao.uploadRest();
         }));
         listeners.add(db().collection("songs").orderBy("at", Query.Direction.DESCENDING).addSnapshotListener((s, e) -> {
@@ -264,11 +264,11 @@ public final class Store {
         last = Last.from(d.get("last"));
     }
 
-    /** Lần đầu đăng nhập trên máy này thì báo cho chủ tài khoản biết. */
+    /** Tells the owner of the account when this device signs in for the first time. */
     private void remember(DocumentSnapshot d) {
         String device = UserDao.device();
-        // Chỉ so phần tên máy, để đổi tên app không bị tính là máy mới.
-        String phone = device.substring(device.indexOf(" trên "));
+        // Compare only the phone itself, so changing the words around it doesn't make it a new device.
+        String phone = " " + UserDao.phone();
         for (String known : strings(d, "devices", false)) if (known.endsWith(phone)) return;
         WriteBatch batch = db().batch();
         batch.update(userDoc(), "devices", FieldValue.arrayUnion(device));
@@ -276,7 +276,7 @@ public final class Store {
         batch.commit().addOnFailureListener(this::lost);
     }
 
-    /* ---------- Tra cứu bài hát ---------- */
+    /* ---------- Finding songs ---------- */
 
     public List<Song> allSongs() {
         List<Song> all = new ArrayList<>(Catalog.songs);
@@ -302,7 +302,7 @@ public final class Store {
         return list;
     }
 
-    /** Bài tự thêm mà chưa tải lên Firebase thì chỉ máy có file mới phát được. */
+    /** Until a person's own song is uploaded to Firebase, only the device with the file can play it. */
     public boolean canPlay(Song s) {
         return s.asset != null || s.cloud || here.contains(s.id);
     }
@@ -317,7 +317,7 @@ public final class Store {
         return n == null ? 0 : Math.max(0, n);
     }
 
-    /* ---------- Thông báo ---------- */
+    /* ---------- Notifications ---------- */
 
     private static Notice notice(DocumentSnapshot d) {
         String kind = d.getString("kind");
@@ -326,13 +326,13 @@ public final class Store {
         long at = t == null ? 0 : t;
         switch (kind == null ? "" : kind) {
             case "welcome":
-                return new Notice(kind, at, "/tim", "Tài khoản của bạn đã sẵn sàng", "Bấm trái tim để lưu bài, hoặc tạo playlist đầu tiên.");
+                return new Notice(kind, at, "/search", "Your account is ready", "Tap the heart to save a song, or create your first playlist.");
             case "login":
-                return new Notice(kind, at, "/ca-nhan", "Đăng nhập trên máy mới: " + detail, "Nếu không phải bạn, hãy đổi mật khẩu ngay.");
+                return new Notice(kind, at, "/profile", "New sign-in: " + detail, "If this wasn't you, change your password now.");
             case "password":
-                return new Notice(kind, at, "/ca-nhan", "Mật khẩu vừa được đổi", "Các máy khác sẽ phải đăng nhập lại.");
+                return new Notice(kind, at, "/profile", "Your password was changed", "Other devices will have to log in again.");
             default:
-                return new Notice("linked", at, "/ca-nhan", "Đã nối với " + ("facebook".equals(detail) ? "Facebook" : "Google"), "Từ giờ bạn đăng nhập được bằng tài khoản này.");
+                return new Notice("linked", at, "/profile", ("facebook".equals(detail) ? "Facebook" : "Google") + " connected", "You can now sign in with this account.");
         }
     }
 
@@ -341,12 +341,12 @@ public final class Store {
         for (Album a : Catalog.ALBUMS) {
             int n = 0;
             for (Song s : Catalog.songs) if (a.id.equals(s.album)) n++;
-            Notice x = new Notice("album", a.added, "/album/" + a.id, "Album mới: " + a.name, n + " bài");
+            Notice x = new Notice("album", a.added, "/album/" + a.id, "New album: " + a.name, Text.many(n, "song"));
             x.song = find(a.cover);
             all.add(x);
         }
         for (Song s : shared.subList(0, Math.min(20, shared.size()))) {
-            Notice x = new Notice("album", s.at, "/the-loai/" + s.genre, "Bài mới: " + s.title, s.artist);
+            Notice x = new Notice("album", s.at, "/genre/" + s.genre, "New song: " + s.title, s.artist);
             x.song = s;
             all.add(x);
         }

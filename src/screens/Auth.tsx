@@ -13,9 +13,9 @@ function Reset({ initial }: { initial: string }) {
   if (sent) {
     return (
       <>
-        <DialogTitle>Kiểm tra hộp thư</DialogTitle>
-        <p>Nếu {email.trim()} đã có tài khoản, bạn sẽ nhận được thư có đường dẫn đặt mật khẩu mới. Không thấy thì xem thêm mục Thư rác.</p>
-        <div className="actions"><button className="btn" onClick={closeDialog}>Xong</button></div>
+        <DialogTitle>Check your inbox</DialogTitle>
+        <p>If {email.trim()} has an account, you'll get an email with a link to set a new password. If it doesn't show up, check your spam folder.</p>
+        <div className="actions"><button className="btn" onClick={closeDialog}>Done</button></div>
       </>
     );
   }
@@ -31,12 +31,12 @@ function Reset({ initial }: { initial: string }) {
         setSent(!bad);
       }}
     >
-      <DialogTitle>Đặt lại mật khẩu</DialogTitle>
-      <p>Nhập email đã đăng ký, app sẽ gửi đường dẫn để bạn đặt mật khẩu mới.</p>
+      <DialogTitle>Reset password</DialogTitle>
+      <p>Enter the email you signed up with and we'll send you a link to set a new password.</p>
       <Field label="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" error={fail?.text} data-first />
       <div className="actions">
-        <button type="button" className="btn quiet" onClick={closeDialog}>Huỷ</button>
-        <button className="btn" disabled={busy}>{busy ? 'Đang gửi…' : 'Gửi đường dẫn'}</button>
+        <button type="button" className="btn quiet" onClick={closeDialog}>Cancel</button>
+        <button className="btn" disabled={busy}>{busy ? 'Sending…' : 'Send link'}</button>
       </div>
     </form>
   );
@@ -47,7 +47,7 @@ export function Auth() {
   const [f, setF] = useState({ name: '', email: '', password: '' });
   const [fail, setFail] = useState<Fail | null>(null);
   const [busy, setBusy] = useState(false);
-  useTitle(signup ? 'Tạo tài khoản' : 'Đăng nhập');
+  useTitle(signup ? 'Create account' : 'Log in');
   const on = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setF({ ...f, [k]: e.target.value });
     if (fail?.field === k || fail?.field === 'form') setFail(null);
@@ -71,21 +71,21 @@ export function Auth() {
           setFail(bad);
         }}
       >
-        <h1>{signup ? 'Tạo tài khoản' : 'Đăng nhập'}</h1>
+        <h1>{signup ? 'Create account' : 'Log in'}</h1>
         <SocialLogin onFail={(text) => setFail(text ? { field: 'form', text } : null)} />
-        {signup && <Field label="Tên của bạn" value={f.name} onChange={on('name')} error={err('name')} autoComplete="name" maxLength={60} />}
+        {signup && <Field label="Your name" value={f.name} onChange={on('name')} error={err('name')} autoComplete="name" maxLength={60} />}
         <Field label="Email" type="email" value={f.email} onChange={on('email')} error={err('email')} autoComplete="username" maxLength={120} />
         <Field
-          label="Mật khẩu" type="password" value={f.password} onChange={on('password')} error={err('password')}
-          autoComplete={signup ? 'new-password' : 'current-password'} hint={signup ? 'Ít nhất 6 ký tự.' : undefined}
+          label="Password" type="password" value={f.password} onChange={on('password')} error={err('password')}
+          autoComplete={signup ? 'new-password' : 'current-password'} hint={signup ? 'At least 6 characters.' : undefined}
         />
         {err('form') && <p className="error" role="alert">{err('form')}</p>}
-        <button className="btn wide" disabled={busy}>{busy ? 'Đang mở…' : signup ? 'Tạo tài khoản' : 'Đăng nhập'}</button>
+        <button className="btn wide" disabled={busy}>{busy ? 'Opening…' : signup ? 'Create account' : 'Log in'}</button>
         <div className="auth-links">
           <button type="button" className="link" onClick={() => { setSignup(!signup); setFail(null); }}>
-            {signup ? 'Đã có tài khoản? Đăng nhập' : 'Chưa có tài khoản? Đăng ký'}
+            {signup ? 'Already have an account? Log in' : 'No account yet? Sign up'}
           </button>
-          {!signup && <button type="button" className="link" onClick={() => openDialog(<Reset initial={f.email} />)}>Quên mật khẩu</button>}
+          {!signup && <button type="button" className="link" onClick={() => openDialog(<Reset initial={f.email} />)}>Forgot password?</button>}
         </div>
       </form>
     </main>

@@ -13,15 +13,15 @@ import vn.music143.model.Place;
 import vn.music143.model.Song;
 import vn.music143.player.Music;
 
-/** Danh sách bài hát, dùng ở trang chủ, tìm kiếm và trang chi tiết. */
+/** The list of songs used on Home, Search and the detail pages. */
 class SongAdapter extends Rows<Song, ItemSongBinding> {
     interface Sub {
         String of(Song s);
     }
 
-    /** Danh sách này là playlist nào, để có thêm mục "Bỏ khỏi playlist này". */
+    /** The playlist this list belongs to, which adds the "Remove from this playlist" option. */
     @Nullable String playlist;
-    /** Nơi phát, để trang trình phát ghi "Đang phát từ...". */
+    /** Where songs are played from, so the player can say "Playing from...". */
     Place from;
 
     private final boolean ranked;
@@ -35,7 +35,7 @@ class SongAdapter extends Rows<Song, ItemSongBinding> {
 
     static String state(Song s) {
         if (!s.mine || s.cloud) return s.artist;
-        return (Store.get().here.contains(s.id) ? "Chỉ có trên máy này, " : "Chỉ có trên máy đã thêm, ") + s.artist;
+        return (Store.get().here.contains(s.id) ? "Only on this device, " : "Only on the device that added it, ") + s.artist;
     }
 
     @Override
@@ -54,7 +54,7 @@ class SongAdapter extends Rows<Song, ItemSongBinding> {
         v.getRoot().setSelected(on);
         Ui.like(v.like, s, null);
         Ui.tint(v.more, Ui.color(c, R.color.muted));
-        v.more.setContentDescription("Tuỳ chọn cho " + s.title);
+        v.more.setContentDescription("Options for " + s.title);
         v.more.setOnClickListener(x -> Sheets.song(Ui.main(c), s, playlist));
         List<Song> all = items();
         v.getRoot().setOnClickListener(x -> Music.play(all, s, from));

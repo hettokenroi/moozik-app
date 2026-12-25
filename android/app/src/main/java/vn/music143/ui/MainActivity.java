@@ -28,7 +28,7 @@ import vn.music143.databinding.ActivityMainBinding;
 import vn.music143.model.Song;
 import vn.music143.player.Music;
 
-/** Khung của app: ba mục ở dưới cùng, thanh nhạc nhỏ, và trang trình phát phủ lên trên. */
+/** The app's frame: three tabs at the bottom, the mini player, and the full player that slides over them. */
 public class MainActivity extends AppCompatActivity {
     public static final String OPEN_PLAYER = "open_player";
 
@@ -51,7 +51,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(saved);
         ui = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(ui.getRoot());
-        // Thanh mục dưới cùng không tự chừa chỗ, để khung ngoài lo một lần cho cả bàn phím.
+        // The bottom bar doesn't make room by itself, so the outer frame handles it once, keyboard included.
         ViewCompat.setOnApplyWindowInsetsListener(ui.tabs, (v, all) -> all);
         ViewCompat.setOnApplyWindowInsetsListener(ui.shell, (v, all) -> {
             Insets bars = Ui.bars(all);
@@ -131,7 +131,7 @@ public class MainActivity extends AppCompatActivity {
         Music.disconnect();
     }
 
-    /* ---------- Chuyển trang ---------- */
+    /* ---------- Changing pages ---------- */
 
     private void back() {
         toHome.setEnabled(getSupportFragmentManager().getBackStackEntryCount() == 0 && ui.tabs.getSelectedItemId() != R.id.tab_home);
@@ -145,19 +145,19 @@ public class MainActivity extends AppCompatActivity {
         ui.tabs.post(this::back);
     }
 
-    /** Mở một trang theo địa chỉ, ví dụ "/album/dem-noel" hoặc "/tim". */
+    /** Opens a page by its address, for example "/album/christmas-eve" or "/search". */
     public void open(String to) {
         FragmentManager fm = getSupportFragmentManager();
         if (fm.isStateSaved()) return;
         closePlayer();
-        int tab = to.equals("/") ? R.id.tab_home : to.equals("/tim") ? R.id.tab_search : to.equals("/ca-nhan") ? R.id.tab_profile : 0;
+        int tab = to.equals("/") ? R.id.tab_home : to.equals("/search") ? R.id.tab_search : to.equals("/profile") ? R.id.tab_profile : 0;
         if (tab != 0) {
             ui.tabs.setSelectedItemId(tab);
             return;
         }
         Fragment now = fm.findFragmentById(R.id.content);
         if (now instanceof SongListFragment && ((SongListFragment) now).to().equals(to)) return;
-        Fragment f = to.equals("/thong-bao") ? new NoticeFragment() : to.equals("/playlist") ? new UserPlaylistFragment() : SongListFragment.of(to);
+        Fragment f = to.equals("/notifications") ? new NoticeFragment() : to.equals("/playlist") ? new UserPlaylistFragment() : SongListFragment.of(to);
         fm.beginTransaction().setReorderingAllowed(true).setCustomAnimations(android.R.anim.fade_in, android.R.anim.fade_out, android.R.anim.fade_in, android.R.anim.fade_out)
                 .replace(R.id.content, f).addToBackStack(null).commit();
     }
@@ -166,7 +166,7 @@ public class MainActivity extends AppCompatActivity {
         return (MusicFragment) getSupportFragmentManager().findFragmentById(R.id.overlay);
     }
 
-    /** Trình phát đang phủ kín thì trình đọc màn hình không đọc trang nằm dưới nữa. */
+    /** While the player covers everything, screen readers skip the page underneath. */
     private void cover() {
         ui.shell.setImportantForAccessibility(player() != null ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
     }
@@ -181,7 +181,7 @@ public class MainActivity extends AppCompatActivity {
         if (player() != null) getSupportFragmentManager().popBackStack("player", FragmentManager.POP_BACK_STACK_INCLUSIVE);
     }
 
-    /** Chọn biểu tượng sáng hay tối cho thanh trạng thái, tuỳ màu đang nằm dưới nó. */
+    /** Picks light or dark status bar icons, depending on the colour underneath. */
     void tintBars() {
         MusicFragment player = player();
         Fragment now = getSupportFragmentManager().findFragmentById(R.id.content);
@@ -192,7 +192,7 @@ public class MainActivity extends AppCompatActivity {
         bars.setAppearanceLightNavigationBars(Text.on(player != null ? top : bg) != 0xffffffff);
     }
 
-    /* ---------- Thanh nhạc nhỏ ---------- */
+    /* ---------- Mini player ---------- */
 
     private void mini() {
         Song s = Music.song();
@@ -200,7 +200,7 @@ public class MainActivity extends AppCompatActivity {
         if (s == null) return;
         int ink = Text.on(s.colors[0]);
         ui.mini.miniRoot.setBackgroundTintList(ColorStateList.valueOf(s.colors[0]));
-        ui.mini.miniRoot.setContentDescription("Mở trình phát: " + s.title + ", " + s.artist);
+        ui.mini.miniRoot.setContentDescription("Open the player: " + s.title + ", " + s.artist);
         ui.mini.cover.show(s);
         ui.mini.title.setText(s.title);
         ui.mini.title.setTextColor(ink);
@@ -208,7 +208,7 @@ public class MainActivity extends AppCompatActivity {
         ui.mini.artist.setTextColor(ink);
         Ui.like(ui.mini.like, s, ink);
         ui.mini.play.setImageResource(Music.playing() ? R.drawable.ic_pause : R.drawable.ic_play);
-        ui.mini.play.setContentDescription(Music.playing() ? "Tạm dừng" : "Phát");
+        ui.mini.play.setContentDescription(Music.playing() ? "Pause" : "Play");
         Ui.tint(ui.mini.play, ink);
         ui.mini.line.setProgressTintList(ColorStateList.valueOf(ink));
         ui.mini.line.setProgressBackgroundTintList(ColorStateList.valueOf(Text.alpha(ink, 0.3)));
@@ -220,10 +220,10 @@ public class MainActivity extends AppCompatActivity {
         if (s != null) ui.mini.line.setProgress((int) (1000 * Music.now() / s.duration));
     }
 
-    /** Đăng xuất: nhớ chỗ đang nghe, tắt nhạc rồi mới thoát tài khoản. */
+    /** Logging out: remember the spot, stop the music, then leave the account. */
     void logout() {
         Music.leave();
         UserDao.logout();
-        App.say("Đã đăng xuất.");
+        App.say("Logged out.");
     }
 }

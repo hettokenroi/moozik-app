@@ -27,24 +27,24 @@ public class LoginActivity extends AuthActivity {
             busy(true);
             UserDao.loginGoogle(token, this::done);
         }));
-        ui.forgot.setOnClickListener(v -> Dialogs.form(this, "Quên mật khẩu", "Nhập email của bạn. App sẽ gửi thư có đường dẫn để đặt mật khẩu mới.", "Gửi thư")
+        ui.forgot.setOnClickListener(v -> Dialogs.form(this, "Forgot password", "Enter your email and we'll send you a link to set a new password.", "Send link")
                 .field(Fail.Field.EMAIL, "Email", Ui.text(ui.email).trim(), Dialogs.EMAIL)
                 .show((form, done) -> UserDao.sendReset(form.get(0), fail -> {
-                    if (fail == null) App.say("Nếu email này có tài khoản, thư đặt lại mật khẩu đang tới. Nhớ xem cả mục Thư rác.");
+                    if (fail == null) App.say("If this email has an account, a reset link is on its way. Check your spam folder too.");
                     done.done(fail);
                 })));
         ui.register.setOnClickListener(v -> startActivity(new Intent(this, RegisterActivity.class)));
     }
 
     private void login() {
-        // Phím Enter báo hai lần (nhấn và nhả), nên đang gửi thì bỏ qua.
+        // The Enter key reports twice (down and up), so ignore it while sending.
         if (!ui.login.isEnabled()) return;
         busy(true);
         UserDao.login(Ui.text(ui.email), Ui.text(ui.password), this::done);
     }
 
     private void done(Fail fail) {
-        // Đăng nhập được rồi thì giữ nút mờ tới khi vào app.
+        // After signing in, keep the button dimmed until the app opens.
         if (fail != null) busy(false);
         Ui.fail(fail, ui.error, Fail.Field.EMAIL, ui.email, Fail.Field.PASSWORD, ui.password);
     }
@@ -52,6 +52,6 @@ public class LoginActivity extends AuthActivity {
     private void busy(boolean on) {
         ui.login.setEnabled(!on);
         ui.google.setEnabled(!on);
-        ui.login.setText(on ? "Đang đăng nhập…" : "Đăng nhập");
+        ui.login.setText(on ? "Logging in…" : "Log in");
     }
 }

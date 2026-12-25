@@ -12,7 +12,7 @@ import java.util.Map;
 import vn.music143.data.Store;
 import vn.music143.model.Song;
 
-/** Bài đã thích, album đã lưu và nghệ sĩ đang theo dõi. */
+/** Liked songs, saved albums and followed artists. */
 public final class FavoriteDao {
     private FavoriteDao() {}
 
@@ -21,11 +21,11 @@ public final class FavoriteDao {
         boolean on = !s.likes.contains(song.id);
         WriteBatch batch = Store.db().batch();
         batch.update(Store.userDoc(), "likes", on ? FieldValue.arrayUnion(song.id) : FieldValue.arrayRemove(song.id));
-        // Tổng lượt thích của mọi người. Nhạc riêng thì không tính.
+        // Everyone's total likes. Private music doesn't count.
         if (!song.mine) batch.set(Store.db().collection("stats").document(song.id), UserDao.map("likes", FieldValue.increment(on ? 1 : -1)), SetOptions.merge());
         batch.commit().addOnFailureListener(UserDao::refused);
 
-        // Đổi ngay trên màn hình, để bấm nhanh hai lần vẫn tính đúng.
+        // Change the screen right away, so two quick taps still count correctly.
         List<String> likes = new ArrayList<>(s.likes);
         if (on) likes.add(0, song.id);
         else likes.remove(song.id);
@@ -41,7 +41,7 @@ public final class FavoriteDao {
         return m;
     }
 
-    /** Khoá là "album:co-dien" hoặc "artist:erik-satie". */
+    /** The key is "album:pocket-classics" or "artist:erik-satie". */
     public static void toggleSaved(String key) {
         boolean on = !Store.get().saved.contains(key);
         UserDao.save(UserDao.map("saved", on ? FieldValue.arrayUnion(key) : FieldValue.arrayRemove(key)));

@@ -3,7 +3,7 @@ package vn.music143.model;
 public class Album {
     public final String id;
     public final String name;
-    /** Bài lấy làm bìa. */
+    /** The song used as the cover. */
     public final String cover;
     public final long added;
 

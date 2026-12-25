@@ -5,12 +5,12 @@ import { allSongs, canPlay, countPlay, findSong, getState, logout, saveLast, sav
 import type { Last, Place, Repeat, Song } from './types';
 
 interface PlayerState {
-  /** Thứ tự đang phát. */
+  /** The order being played. */
   queue: string[];
-  /** Thứ tự gốc, để trở lại khi tắt phát ngẫu nhiên. */
+  /** The original order, to go back to when shuffle is turned off. */
   base: string[];
   pos: number;
-  /** Album, playlist... mà danh sách này được phát từ đó. */
+  /** The album, playlist... this list is being played from. */
   from: Place | null;
   playing: boolean;
   shuffle: boolean;
@@ -40,10 +40,10 @@ export const useCurrentSong = () => {
   return id ? findSong(id) : undefined;
 };
 export const now = () => audio.currentTime || 0;
-/** Chỗ đang nghe, kể cả khi file chưa kịp tải để tua tới đó. */
+/** Where playback is, even while the file has not loaded far enough to seek there. */
 const spot = () => (audio.readyState ? audio.currentTime : startAt);
 
-/** Thời gian đang phát, cập nhật vài lần mỗi giây. */
+/** The current time, updated a few times a second. */
 export function useNow() {
   const [t, setT] = useState(now);
   useEffect(() => {
@@ -61,13 +61,13 @@ let blobUrl = '';
 let heard = 0;
 let counted = false;
 let lastTick = 0;
-/** Đang đi lấy file. Bấm phát hay tạm dừng lúc này thì ghi nhớ ý muốn để làm theo khi file tới. */
+/** Fetching the file. Pressing play or pause now is remembered and applied when the file arrives. */
 let fetching = false;
 let want = false;
-/** File bị lỗi, ví dụ mất mạng giữa chừng. Lần bấm phát tới phải tải lại từ đầu, vì thẻ audio không tự làm. */
+/** The file failed, for example because the connection dropped. The next play has to reload it, as the audio element won't do that itself. */
 let broken = false;
 let startAt = 0;
-/** Có thay đổi chưa lưu lại, ví dụ vừa tua trong lúc tạm dừng. */
+/** Something changed and is not saved yet, for example after seeking while paused. */
 let dirty = false;
 
 async function load(autoplay: boolean, at = 0) {
@@ -97,8 +97,8 @@ async function load(autoplay: boolean, at = 0) {
     else if (song.cloud) {
       src = await songUrl(song).catch(() => '');
       if (mine !== ticket) return;
-      if (!src) return failed(`Không tải được "${song.title}" từ Firebase. Kiểm tra mạng rồi thử lại.`);
-    } else return failed(`"${song.title}" mới chỉ có trên máy đã thêm bài này.`);
+      if (!src) return failed(`Couldn't load "${song.title}" from Firebase. Check your connection and try again.`);
+    } else return failed(`"${song.title}" is only on the device that added it.`);
     autoplay = want;
   }
   if (blobUrl) URL.revokeObjectURL(blobUrl);
@@ -109,7 +109,7 @@ async function load(autoplay: boolean, at = 0) {
   if (at > 0) audio.addEventListener('loadedmetadata', () => mine === ticket && (audio.currentTime = at), { once: true });
   describe(song.id);
   if (!autoplay) return;
-  // Lưu ngay lúc sang bài: khi khoá màn hình rồi tắt hẳn app, trình duyệt không kịp báo để lưu.
+  // Save as soon as the song changes: if the phone locks and then kills the app, the browser gives no warning.
   remember(at);
   await start();
 }
@@ -119,8 +119,8 @@ async function start() {
   try {
     await audio.play();
   } catch (e) {
-    // AbortError xảy ra khi người dùng chuyển bài quá nhanh, không phải lỗi.
-    if ((e as DOMException).name === 'NotAllowedError') toast('Trình duyệt chặn tự phát. Bấm nút phát để nghe.');
+    // AbortError happens when songs are changed too quickly. It isn't a real error.
+    if ((e as DOMException).name === 'NotAllowedError') toast('Your browser blocked autoplay. Press play to listen.');
   }
 }
 
@@ -146,7 +146,7 @@ const mix = (ids: string[]) => {
 };
 const startWith = (id: string, ids: string[]) => [id, ...mix(ids.filter((x) => x !== id))];
 
-/** Phát một danh sách, bắt đầu từ bài `id`. */
+/** Plays a list, starting from the song `id`. */
 export function playList(ids: string[], id?: string, from: Place | null = null) {
   if (!ids.length) return;
   if (id && id === currentId() && from?.to === st.from?.to) return resume(ids);
@@ -155,11 +155,11 @@ export function playList(ids: string[], id?: string, from: Place | null = null) 
   const first = id ?? (st.shuffle ? pool[Math.floor(Math.random() * pool.length)] : pool[0]);
   const queue = st.shuffle ? startWith(first, ids) : [...ids];
   set({ base: [...ids], queue, pos: queue.indexOf(first), from });
-  if (from && !/^\/(#|tim)/.test(from.to)) savePrefs({ places: [from.to, ...getState().data.places.filter((x) => x !== from.to)].slice(0, 12) });
+  if (from && !/^\/(#|search)/.test(from.to)) savePrefs({ places: [from.to, ...getState().data.places.filter((x) => x !== from.to)].slice(0, 12) });
   void load(true);
 }
 
-/** Bấm phát lại danh sách đang nghe dở: nghe tiếp đúng chỗ, và lấy lại những bài hàng chờ đang thiếu. */
+/** Playing the list that is already on: carry on from the same spot, and bring back songs missing from the queue. */
 export function resume(ids: string[]) {
   const id = currentId();
   if (id && audio.paused && !fetching && ids.includes(id) && ids.some((x) => !st.queue.includes(x))) {
@@ -182,7 +182,7 @@ export function jump(pos: number) {
   void load(true);
 }
 
-/** Tìm từ vị trí `i` theo hướng `step` bài đầu tiên phát được trên máy này. Không có thì trả về -1. */
+/** From position `i`, moving by `step`, finds the first song this device can play. Returns -1 if there is none. */
 function ready(i: number, step: 1 | -1) {
   while (i >= 0 && i < st.queue.length && !canPlay(st.queue[i])) i += step;
   return i < st.queue.length ? Math.max(-1, i) : -1;
@@ -194,7 +194,7 @@ export function next(auto = false) {
   if (pos < 0) return;
   set({ pos });
   if (after >= 0 || !auto || st.repeat === 'all') return void load(true);
-  // Hết danh sách: về lại bài đầu và dừng, để lần bấm phát sau nghe lại cả danh sách.
+  // End of the list: go back to the first song and stop, so the next press plays the whole list again.
   remember(0);
   void load(false);
 }
@@ -244,7 +244,7 @@ export function playNext(id: string) {
   const cur = currentId();
   if (!cur) return playList([id]);
   if (id === cur) return;
-  if (!canPlay(id)) return toast(`"${findSong(id)?.title}" mới chỉ có trên máy đã thêm bài này.`);
+  if (!canPlay(id)) return toast(`"${findSong(id)?.title}" is only on the device that added it.`);
   const insert = (list: string[]) => {
     const rest = list.filter((x) => x !== id);
     rest.splice(rest.indexOf(cur) + 1, 0, id);
@@ -253,10 +253,10 @@ export function playNext(id: string) {
   const queue = insert(st.queue);
   set({ queue, base: insert(st.base), pos: queue.indexOf(cur) });
   remember();
-  toast('Bài này sẽ phát tiếp theo.');
+  toast('This song will play next.');
 }
 
-/** Bỏ một bài khỏi hàng chờ, ví dụ khi file vừa bị xoá. */
+/** Takes a song out of the queue, for example when its file has just been deleted. */
 export function dropFromQueue(id: string) {
   const cur = currentId();
   const queue = st.queue.filter((x) => x !== id);
@@ -285,10 +285,10 @@ export function stop() {
   set({ ...empty() });
 }
 
-/** Chỗ nghe tiếp của bài. Lần trước đã nghe tới cuối thì phát lại từ đầu, không thì bấm phát sẽ hết bài ngay. */
+/** Where to resume a song. If it was played to the end, start over, or pressing play would finish it at once. */
 export const resumeAt = (last: Last | null, song: Song) => (last?.id === song.id && last.at < song.duration - 3 ? last.at : 0);
 
-/** Mở lại đúng bài và đúng chỗ đang nghe dở. */
+/** Reopens the last song at the spot where it stopped. */
 export function restore() {
   const { last, shuffle, repeat } = getState().data;
   set({ shuffle, repeat });
@@ -306,12 +306,12 @@ function remember(at = Math.floor(spot())) {
   dirty = false;
   if (id) saveLast({ id, at, list: st.base, from: st.from });
 }
-/** Sắp rời app. Máy này không phát gì mới thì thôi, để khỏi ghi đè chỗ đang nghe ở máy khác. */
+/** About to leave the app. If this device played nothing new, do nothing, so another device's spot isn't overwritten. */
 const park = () => {
   if (!audio.paused || dirty) remember();
 };
 
-/** Đăng xuất: nhớ chỗ đang nghe rồi mới tắt nhạc. */
+/** Logging out: remember the spot, then stop the music. */
 export function leave() {
   park();
   stop();
@@ -327,7 +327,7 @@ audio.addEventListener('play', () => {
 audio.addEventListener('pause', () => {
   if (fetching) return;
   set({ playing: false });
-  // Hết bài thì next() lo việc lưu.
+  // When a song ends, next() takes care of saving.
   if (audio.src && !audio.ended && !broken) remember();
 });
 audio.addEventListener('ended', () => {
@@ -344,14 +344,14 @@ audio.addEventListener('error', () => {
   broken = true;
   audio.pause();
   set({ playing: false });
-  toast(`Không phát được bài "${findSong(id)?.title}". Thử lại hoặc chọn bài khác.`);
+  toast(`Couldn't play "${findSong(id)?.title}". Try again or pick another song.`);
 });
 audio.addEventListener('timeupdate', () => {
   const step = audio.currentTime - lastTick;
   lastTick = audio.currentTime;
   if (step > 0 && step < 1.5) heard += step;
   const id = currentId();
-  // Nghe đủ 10 giây mới tính là một lượt.
+  // A play only counts after 10 seconds of listening.
   if (!counted && heard >= 10 && id) {
     counted = true;
     countPlay(id);
@@ -368,7 +368,7 @@ if ('mediaSession' in navigator) {
     try {
       navigator.mediaSession.setActionHandler(name, fn);
     } catch {
-      /* trình duyệt cũ không có nút này */
+      /* older browsers don't have this button */
     }
   };
   on('play', () => void start());

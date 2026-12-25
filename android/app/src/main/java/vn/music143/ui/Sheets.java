@@ -34,7 +34,7 @@ import vn.music143.model.Playlist;
 import vn.music143.model.Song;
 import vn.music143.player.Music;
 
-/** Các bảng kéo lên từ cạnh dưới: tuỳ chọn cho bài hát, chọn playlist, hàng chờ. */
+/** The sheets that slide up from the bottom: song options, picking a playlist, the queue. */
 final class Sheets {
     private final BottomSheetDialog dialog;
     private final SheetBinding ui;
@@ -69,26 +69,26 @@ final class Sheets {
         };
     }
 
-    /* ---------- Tuỳ chọn cho một bài ---------- */
+    /* ---------- Song options ---------- */
 
     static void song(MainActivity a, Song s, @Nullable String playlist) {
         Sheets m = new Sheets(a, s.title, s.artist);
         Ui.show(m.ui.cover, true);
         m.ui.cover.show(s);
         boolean liked = Store.get().likes.contains(s.id);
-        m.row(R.drawable.ic_playlist_add, "Thêm vào playlist", null, m.then(() -> addToPlaylist(a, s)));
-        m.row(liked ? R.drawable.ic_heart_full : R.drawable.ic_heart, liked ? "Bỏ thích" : "Thích bài này", null, m.then(() -> FavoriteDao.toggle(s)));
-        if (Music.song() != null && !Music.song().id.equals(s.id)) m.row(R.drawable.ic_play_next, "Phát tiếp theo", null, m.then(() -> Music.playNext(s)));
-        m.row(R.drawable.ic_mic, "Mở trang nghệ sĩ", null, m.then(() -> a.open("/nghe-si/" + Text.slug(s.artist))));
-        if (s.album != null) m.row(R.drawable.ic_album, "Mở album", null, m.then(() -> a.open("/album/" + s.album)));
-        if (playlist != null) m.row(R.drawable.ic_close, "Bỏ khỏi playlist này", null, m.then(() -> {
+        m.row(R.drawable.ic_playlist_add, "Add to playlist", null, m.then(() -> addToPlaylist(a, s)));
+        m.row(liked ? R.drawable.ic_heart_full : R.drawable.ic_heart, liked ? "Unlike" : "Like this song", null, m.then(() -> FavoriteDao.toggle(s)));
+        if (Music.song() != null && !Music.song().id.equals(s.id)) m.row(R.drawable.ic_play_next, "Play next", null, m.then(() -> Music.playNext(s)));
+        m.row(R.drawable.ic_mic, "Go to artist", null, m.then(() -> a.open("/artist/" + Text.slug(s.artist))));
+        if (s.album != null) m.row(R.drawable.ic_album, "Go to album", null, m.then(() -> a.open("/album/" + s.album)));
+        if (playlist != null) m.row(R.drawable.ic_close, "Remove from this playlist", null, m.then(() -> {
             PlaylistDao.remove(playlist, s.id);
-            App.say("Đã bỏ \"" + s.title + "\" khỏi playlist.");
+            App.say("Removed \"" + s.title + "\" from the playlist.");
         }));
         if (s.mine) {
-            m.row(R.drawable.ic_edit, "Sửa thông tin", null, m.then(() -> editSong(a, s)));
-            m.row(R.drawable.ic_delete, "Xoá khỏi app", null, m.then(() -> Dialogs.confirm(a, "Xoá bài hát?",
-                    "\"" + s.title + "\" sẽ bị xoá khỏi app và mọi playlist. File gốc trên máy bạn vẫn còn.", "Xoá bài hát", () -> {
+            m.row(R.drawable.ic_edit, "Edit details", null, m.then(() -> editSong(a, s)));
+            m.row(R.drawable.ic_delete, "Delete from the app", null, m.then(() -> Dialogs.confirm(a, "Delete song?",
+                    "\"" + s.title + "\" will be deleted from the app and every playlist. The original file on your phone stays.", "Delete song", () -> {
                         Music.drop(s);
                         SongDao.delete(s);
                     })));
@@ -99,13 +99,13 @@ final class Sheets {
     private static void editSong(Activity a, Song s) {
         List<String> ids = new ArrayList<>(Catalog.GENRES.keySet());
         List<String> names = new ArrayList<>(Catalog.GENRES.values());
-        Dialogs.form(a, "Sửa thông tin bài hát", null, "Lưu")
-                .field(Fail.Field.FORM, "Tên bài", s.title, Dialogs.TEXT)
-                .field(Fail.Field.OLD, "Nghệ sĩ", s.artist, Dialogs.TEXT)
+        Dialogs.form(a, "Edit song details", null, "Save")
+                .field(Fail.Field.FORM, "Title", s.title, Dialogs.TEXT)
+                .field(Fail.Field.OLD, "Artist", s.artist, Dialogs.TEXT)
                 .choice(names, Catalog.genreName(s.genre))
                 .show((form, done) -> {
                     if (form.get(0).trim().isEmpty()) {
-                        done.done(new Fail(Fail.Field.FORM, "Bài hát cần có tên."));
+                        done.done(new Fail(Fail.Field.FORM, "The song needs a title."));
                         return;
                     }
                     SongDao.edit(s, form.get(0), form.get(1), ids.get(Math.max(0, names.indexOf(form.chosen()))));
@@ -120,41 +120,41 @@ final class Sheets {
     }
 
     static void askName(Activity a, String title, String action, String old, Named done) {
-        Dialogs.form(a, title, null, action).field(Fail.Field.NAME, "Tên playlist", old, Dialogs.TEXT).show((form, end) -> {
+        Dialogs.form(a, title, null, action).field(Fail.Field.NAME, "Playlist name", old, Dialogs.TEXT).show((form, end) -> {
             String name = form.get(0).trim();
             if (!name.isEmpty()) done.name(name);
-            end.done(name.isEmpty() ? new Fail(Fail.Field.NAME, "Nhập tên playlist trước đã.") : null);
+            end.done(name.isEmpty() ? new Fail(Fail.Field.NAME, "Enter a playlist name first.") : null);
         });
     }
 
     static void createPlaylist(MainActivity a) {
-        askName(a, "Tạo playlist", "Tạo", "", name -> a.open("/playlist/" + PlaylistDao.create(name)));
+        askName(a, "New playlist", "Create", "", name -> a.open("/playlist/" + PlaylistDao.create(name)));
     }
 
     static void renamePlaylist(Activity a, String id, String old) {
-        askName(a, "Đổi tên playlist", "Lưu", old, name -> PlaylistDao.rename(id, name));
+        askName(a, "Rename playlist", "Save", old, name -> PlaylistDao.rename(id, name));
     }
 
     static void deletePlaylist(Activity a, String id, String name, Runnable before) {
-        Dialogs.confirm(a, "Xoá playlist?", "\"" + name + "\" sẽ bị xoá. Các bài hát trong đó vẫn còn trong app.", "Xoá playlist", () -> {
+        Dialogs.confirm(a, "Delete playlist?", "\"" + name + "\" will be deleted. Its songs will stay in the app.", "Delete playlist", () -> {
             before.run();
             PlaylistDao.delete(id);
-            App.say("Đã xoá \"" + name + "\".");
+            App.say("Deleted \"" + name + "\".");
         });
     }
 
     static void addToPlaylist(Activity a, Song s) {
-        Sheets m = new Sheets(a, "Thêm vào playlist", s.title);
-        m.row(R.drawable.ic_add, "Tạo playlist mới", null, m.then(() -> askName(a, "Tạo playlist", "Tạo", "", name -> {
+        Sheets m = new Sheets(a, "Add to playlist", s.title);
+        m.row(R.drawable.ic_add, "New playlist", null, m.then(() -> askName(a, "New playlist", "Create", "", name -> {
             PlaylistDao.create(name, s.id);
-            App.say("Đã tạo \"" + name + "\" với bài này.");
+            App.say("Created \"" + name + "\" with this song.");
         })));
         for (Playlist p : Store.get().playlists) {
             boolean has = p.songs.contains(s.id);
-            ItemMenuBinding v = m.row(R.drawable.ic_playlist, p.name, has ? "Đã có bài này, bấm để bỏ ra" : Groups.count(p.songs.size()), m.then(() -> {
+            ItemMenuBinding v = m.row(R.drawable.ic_playlist, p.name, has ? "Already has this song, tap to remove it" : Groups.count(p.songs.size()), m.then(() -> {
                 if (has) PlaylistDao.remove(p.id, s.id);
                 else PlaylistDao.add(p.id, s.id);
-                App.say(has ? "Đã bỏ khỏi \"" + p.name + "\"." : "Đã thêm vào \"" + p.name + "\".");
+                App.say(has ? "Removed from \"" + p.name + "\"." : "Added to \"" + p.name + "\".");
             }));
             Ui.show(v.end, has);
             v.end.setImageResource(R.drawable.ic_check);
@@ -163,15 +163,15 @@ final class Sheets {
         m.dialog.show();
     }
 
-    /* ---------- Hàng chờ ---------- */
+    /* ---------- Queue ---------- */
 
     static void queue(MainActivity a) {
-        Sheets m = new Sheets(a, "Tiếp theo", "");
+        Sheets m = new Sheets(a, "Up next", "");
         Rows<Song, ItemQueueBinding> rows = new Rows<>(s -> s.id, ItemQueueBinding::inflate, (v, s, i) -> {
             v.cover.show(s);
             v.title.setText(s.title);
             v.sub.setText(s.artist);
-            v.remove.setContentDescription("Bỏ " + s.title + " khỏi hàng chờ");
+            v.remove.setContentDescription("Remove " + s.title + " from the queue");
             v.remove.setOnClickListener(x -> Music.drop(s));
             v.getRoot().setOnClickListener(x -> Music.jump(i));
         });
@@ -184,7 +184,7 @@ final class Sheets {
             List<Song> next = Music.upNext();
             rows.submit(next);
             m.ui.sub.setVisibility(View.VISIBLE);
-            m.ui.sub.setText(next.isEmpty() ? "Hết danh sách sau bài này." : Groups.count(next.size()));
+            m.ui.sub.setText(next.isEmpty() ? "The list ends after this song." : Groups.count(next.size()));
         };
         Music.live().observe((LifecycleOwner) a, fill);
         m.dialog.setOnDismissListener(d -> Music.live().removeObserver(fill));

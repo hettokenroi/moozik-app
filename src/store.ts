@@ -1,4 +1,4 @@
-// Toàn bộ dữ liệu của app. Đọc từ Firestore theo thời gian thực, nên đổi ở máy này thì máy kia thấy ngay.
+// All of the app's data. It is read from Firestore in real time, so a change on one device shows up on the others at once.
 import {
   createUserWithEmailAndPassword, deleteUser, EmailAuthProvider, FacebookAuthProvider, GoogleAuthProvider, linkWithPopup,
   onAuthStateChanged, reauthenticateWithCredential, reauthenticateWithPopup, sendEmailVerification, sendPasswordResetEmail,
@@ -10,7 +10,7 @@ import {
 } from 'firebase/firestore';
 import { deleteObject, getDownloadURL, ref as fileRef, uploadBytesResumable } from 'firebase/storage';
 import { useSyncExternalStore } from 'react';
-import { albums, catalog, paletteFor } from './catalog';
+import { albums, catalog, many, paletteFor } from './catalog';
 import { deleteSong, putSong, readSong, songIds } from './db';
 import { analyse, deviceName, randomId, squarePhoto } from './device';
 import { auth, db, storage } from './firebase';
@@ -21,16 +21,16 @@ type Theme = 'dark' | 'light';
 export interface State {
   phase: 'loading' | 'out' | 'in';
   user: User | null;
-  /** Được đưa nhạc vào kho chung. */
+  /** Allowed to add music to the shared library. */
   admin: boolean;
   data: UserData;
   mine: Song[];
-  /** Bài tự thêm có file nằm trên máy này. */
+  /** The person's own songs whose files are on this device. */
   here: Set<string>;
   shared: Song[];
   notices: Notice[];
   stats: { plays: Record<string, number>; likes: Record<string, number> };
-  /** Phần trăm đã tải lên của từng bài. */
+  /** How much of each song has been uploaded, in percent. */
   uploading: Record<string, number>;
   theme: Theme;
   toast: { text: string; key: number } | null;
@@ -65,13 +65,13 @@ export function setTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   try {
     localStorage.setItem('m143.theme', JSON.stringify(theme));
-  } catch { /* chế độ ẩn danh không cho lưu */ }
+  } catch { /* private browsing doesn't allow saving */ }
   set({ theme });
 }
 
-window.addEventListener('offline', () => state.user && toast('Mất mạng. Thay đổi của bạn sẽ được lưu khi có mạng lại.'));
+window.addEventListener('offline', () => state.user && toast('You\'re offline. Your changes will be saved when the connection is back.'));
 
-/* ---------- Đọc dữ liệu ---------- */
+/* ---------- Reading data ---------- */
 
 let stop: (() => void)[] = [];
 let newName = '';
@@ -83,7 +83,7 @@ const under = (name: 'playlists' | 'songs' | 'notices', id: string) => doc(db, '
 const profile = (u: FireUser, d?: DocumentData): User => {
   const ids = u.providerData.map((p) => p.providerId);
   return {
-    id: u.uid, name: d?.name ?? u.displayName ?? 'Bạn', email: u.email, verified: u.emailVerified, photo: d?.photo ?? null,
+    id: u.uid, name: d?.name ?? u.displayName ?? 'You', email: u.email, verified: u.emailVerified, photo: d?.photo ?? null,
     hasPassword: ids.includes('password'),
     linked: (['google', 'facebook'] as const).filter((p) => ids.includes(`${p}.com`)),
   };
@@ -100,7 +100,7 @@ function localLast(uid: string): Last | null {
 
 async function createProfile(u: FireUser) {
   const now = Date.now();
-  const name = (newName || u.displayName || u.email?.split('@')[0] || 'Bạn mới').trim().slice(0, 60);
+  const name = (newName || u.displayName || u.email?.split('@')[0] || 'New listener').trim().slice(0, 60);
   newName = '';
   const batch = writeBatch(db);
   batch.set(userDoc(u.uid), {
@@ -117,9 +117,9 @@ function open(u: FireUser) {
   const live = () => auth.currentUser?.uid === u.uid;
   const lost = (e: Error) => {
     console.error(e);
-    if (live()) toast('Không đọc được dữ liệu từ Firebase. Kiểm tra mạng rồi tải lại trang.');
+    if (live()) toast("Couldn't read your data from Firebase. Check your connection and reload the page.");
   };
-  // Mất mạng ngay lần đầu trên máy này: vẫn cho vào app để nghe nhạc có sẵn.
+  // Offline on the very first visit on this device: still open the app, so the built-in songs can be played.
   const late = window.setTimeout(() => live() && state.phase === 'loading' && set({ phase: 'in', user: profile(u) }), 6000);
 
   stop = [
@@ -157,7 +157,7 @@ function open(u: FireUser) {
       set({ data: { ...state.data, playlists: s.docs.map((x) => ({ id: x.id, ...x.data() }) as Playlist) } }), lost),
     onSnapshot(query(collection(db, 'users', u.uid, 'songs'), orderBy('at')), { includeMetadataChanges: true }, (s) => {
       set({ mine: s.docs.map((x) => ({ id: x.id, mine: true, ...x.data() }) as Song) });
-      // Storage chỉ nhận file khi Firestore đã ghi nhận bài, nên đợi máy chủ xác nhận rồi mới tải lên.
+      // Storage only accepts a file once Firestore knows about the song, so wait for the server before uploading.
       if (!s.metadata.hasPendingWrites) void resumeUploads();
     }, lost),
     onSnapshot(query(collection(db, 'users', u.uid, 'notices'), orderBy('at', 'desc'), limit(40)), (s) =>
@@ -187,41 +187,42 @@ onAuthStateChanged(auth, (u) => {
   } else set({ ...signedOut, phase: 'out' });
 });
 
-/* ---------- Tài khoản ---------- */
+/* ---------- Account ---------- */
 
 export type Fail = { field: 'name' | 'email' | 'password' | 'old' | 'form'; text: string };
 
 const checkName = (name: string): Fail | null =>
-  name.trim().length < 2 ? { field: 'name', text: 'Tên cần ít nhất 2 ký tự.' } : null;
+  name.trim().length < 2 ? { field: 'name', text: 'Your name needs at least 2 characters.' } : null;
 const checkEmail = (email: string): Fail | null =>
-  /^\S+@\S+\.\S+$/.test(email.trim()) ? null : { field: 'email', text: 'Email chưa đúng, ví dụ: ten@gmail.com.' };
+  /^\S+@\S+\.\S+$/.test(email.trim()) ? null : { field: 'email', text: 'That email doesn\'t look right. Example: name@gmail.com.' };
 const checkPassword = (p: string): Fail | null =>
-  p.length >= 6 ? null : { field: 'password', text: 'Mật khẩu cần ít nhất 6 ký tự.' };
+  p.length >= 6 ? null : { field: 'password', text: 'Your password needs at least 6 characters.' };
 
-/** Đổi mã lỗi của Firebase thành câu người dùng hiểu được. */
+/** Turns a Firebase error code into something people can understand. */
 function explain(e: unknown, passwordField: Fail['field'] = 'password'): Fail {
   const code = (e as { code?: string }).code ?? '';
   const say = (field: Fail['field'], text: string): Fail => ({ field, text });
   switch (code) {
-    case 'auth/email-already-in-use': return say('email', 'Email này đã có tài khoản. Hãy đăng nhập.');
-    case 'auth/invalid-email': return say('email', 'Email chưa đúng, ví dụ: ten@gmail.com.');
-    case 'auth/weak-password': return say('password', 'Mật khẩu này dễ đoán quá, thử mật khẩu dài hơn.');
+    case 'auth/email-already-in-use': return say('email', 'This email already has an account. Log in instead.');
+    case 'auth/invalid-email': return say('email', 'That email doesn\'t look right. Example: name@gmail.com.');
+    case 'auth/missing-password': return say(passwordField, 'Enter your password.');
+    case 'auth/weak-password': return say('password', 'That password is too easy to guess. Try a longer one.');
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
-    case 'auth/user-not-found': return say(passwordField, passwordField === 'old' ? 'Mật khẩu hiện tại chưa đúng.' : 'Email hoặc mật khẩu chưa đúng. Nếu bạn từng vào bằng Google, hãy bấm "Tiếp tục với Google".');
-    case 'auth/too-many-requests': return say('form', 'Thử sai quá nhiều lần. Đợi vài phút rồi thử lại.');
-    case 'auth/network-request-failed': return say('form', 'Không có mạng. Kiểm tra kết nối rồi thử lại.');
-    case 'auth/popup-blocked': return say('form', 'Trình duyệt chặn cửa sổ đăng nhập. Cho phép cửa sổ bật lên rồi thử lại.');
+    case 'auth/user-not-found': return say(passwordField, passwordField === 'old' ? 'That is not your current password.' : 'Wrong email or password. If you signed up with Google, press "Continue with Google".');
+    case 'auth/too-many-requests': return say('form', 'Too many failed attempts. Wait a few minutes and try again.');
+    case 'auth/network-request-failed': return say('form', 'You\'re offline. Check your connection and try again.');
+    case 'auth/popup-blocked': return say('form', 'Your browser blocked the sign-in window. Allow pop-ups and try again.');
     case 'auth/popup-closed-by-user':
     case 'auth/cancelled-popup-request':
     case 'auth/user-cancelled': return say('form', '');
-    case 'auth/account-exists-with-different-credential': return say('form', 'Email này đã có tài khoản. Đăng nhập bằng cách cũ, rồi nối thêm trong Cài đặt.');
-    case 'auth/credential-already-in-use': return say('form', 'Tài khoản này đã nối với một người dùng khác.');
-    case 'auth/operation-not-allowed': return say('form', 'Cách đăng nhập này chưa được bật.');
-    case 'auth/requires-recent-login': return say('form', 'Để an toàn, hãy đăng xuất, đăng nhập lại rồi thử lần nữa.');
+    case 'auth/account-exists-with-different-credential': return say('form', 'This email already has an account. Sign in the way you did before, then connect this one in Settings.');
+    case 'auth/credential-already-in-use': return say('form', 'That account is already connected to someone else.');
+    case 'auth/operation-not-allowed': return say('form', 'This way of signing in is not turned on yet.');
+    case 'auth/requires-recent-login': return say('form', 'To keep your account safe, log out, log back in and try again.');
     default:
       console.error(e);
-      return say('form', 'Firebase đang gặp lỗi. Thử lại sau ít phút.');
+      return say('form', 'Firebase is having a problem. Try again in a few minutes.');
   }
 }
 const attempt = async (fn: () => Promise<unknown>, passwordField?: Fail['field']): Promise<Fail | null> => {
@@ -248,7 +249,7 @@ export async function register(name: string, email: string, password: string) {
 }
 
 export async function login(email: string, password: string) {
-  const bad = checkEmail(email) ?? (password ? null : { field: 'password' as const, text: 'Nhập mật khẩu.' });
+  const bad = checkEmail(email) ?? (password ? null : { field: 'password' as const, text: 'Enter your password.' });
   return bad ?? attempt(() => signInWithEmailAndPassword(auth, email.trim(), password));
 }
 
@@ -258,13 +259,13 @@ export async function sendReset(email: string) {
   const bad = checkEmail(email);
   if (bad) return bad;
   const fail = await attempt(() => sendPasswordResetEmail(auth, email.trim()));
-  // Không nói email nào có tài khoản, để người lạ không dò được.
-  return fail?.text.startsWith('Email hoặc') ? null : fail;
+  // Never reveal which emails have accounts, so strangers can't probe for them.
+  return fail?.text.startsWith('Wrong email') ? null : fail;
 }
 
 export const resendVerification = () => attempt(() => sendEmailVerification(me()));
 
-/** Người dùng bấm link trong thư ở tab khác, quay lại thì cập nhật. */
+/** People open the link in another tab, so check again when they come back. */
 async function recheckEmail() {
   if (!auth.currentUser || state.user?.verified) return;
   await auth.currentUser.reload().catch(() => {});
@@ -285,7 +286,7 @@ export async function changePassword(old: string, password: string) {
     try {
       await updatePassword(me(), password);
     } catch (e) {
-      // Tài khoản Google đăng nhập đã lâu thì phải xác nhận lại bằng cửa sổ Google.
+      // After a while, a Google account has to be confirmed again in a Google window.
       if (has || (e as { code?: string }).code !== 'auth/requires-recent-login') throw e;
       await reauthenticateWithPopup(me(), provider(state.user!.linked[0]));
       await updatePassword(me(), password);
@@ -332,7 +333,7 @@ export async function setPhoto(file: File | null) {
     save({ photo: file ? await squarePhoto(file) : null });
     return true;
   } catch {
-    toast('Không mở được ảnh này. Chọn ảnh JPG, PNG hoặc WebP khác.');
+    toast('Couldn\'t open that picture. Choose another JPG, PNG or WebP file.');
     return false;
   }
 }
@@ -361,11 +362,11 @@ export async function deleteAccount(password: string) {
   }, 'old');
 }
 
-/* ---------- Ghi dữ liệu ---------- */
+/* ---------- Writing data ---------- */
 
 const refused = (e: unknown) => {
   console.error(e);
-  toast('Firebase không nhận thay đổi vừa rồi. Tải lại trang rồi thử lại.');
+  toast("Firebase didn't accept that change. Reload the page and try again.");
 };
 const save = (fields: DocumentData) => {
   if (auth.currentUser) updateDoc(userDoc(), fields).catch(refused);
@@ -376,10 +377,10 @@ export const savePrefs = (v: Partial<Pick<UserData, 'shuffle' | 'repeat' | 'seen
 export function saveLast(last: Omit<Last, 'when'>) {
   if (!auth.currentUser || state.phase !== 'in') return;
   const full = { ...last, list: last.list.slice(0, 500), when: Date.now() };
-  // Đóng tab đột ngột thì Firestore có thể chưa kịp ghi, nên giữ thêm một bản trên máy.
+  // If the tab closes suddenly, Firestore may not have saved yet, so keep a copy on this device too.
   try {
     localStorage.setItem(lastKey(auth.currentUser.uid), JSON.stringify(full));
-  } catch { /* chế độ ẩn danh không cho lưu */ }
+  } catch { /* private browsing doesn't allow saving */ }
   save({ last: full });
 }
 
@@ -389,15 +390,15 @@ export function toggleLike(id: string) {
   batch.update(userDoc(), { likes: on ? arrayUnion(id) : arrayRemove(id) });
   if (!id.startsWith('mine-')) batch.set(doc(db, 'stats', id), { likes: increment(on ? 1 : -1) }, { merge: true });
   batch.commit().catch(refused);
-  // Đổi ngay trên màn hình, để bấm nhanh hai lần vẫn tính đúng.
+  // Change the screen right away, so two quick taps still count correctly.
   set({ data: { ...state.data, likes: on ? [id, ...state.data.likes] : state.data.likes.filter((x) => x !== id) } });
   bump('likes', id, on ? 1 : -1);
 }
-/** Cộng ngay vào con số đang hiện, không phải đọc lại từ Firestore. */
+/** Adds to the number on screen right away, without reading Firestore again. */
 const bump = (key: 'plays' | 'likes', id: string, by: number) =>
   set({ stats: { ...state.stats, [key]: { ...state.stats[key], [id]: Math.max(0, (state.stats[key][id] ?? 0) + by) } } });
 
-/** Lưu album ("album:co-dien") hoặc theo dõi nghệ sĩ ("artist:erik-satie"). */
+/** Saves an album ("album:pocket-classics") or follows an artist ("artist:erik-satie"). */
 export const toggleSaved = (key: string) => save({ saved: state.data.saved.includes(key) ? arrayRemove(key) : arrayUnion(key) });
 
 export function countPlay(id: string) {
@@ -413,7 +414,7 @@ export function createPlaylist(name: string, songs: string[] = []) {
   const list: Playlist = { id: randomId(), name: name.trim(), songs, at: Date.now() };
   const { id, ...rest } = list;
   setDoc(under('playlists', id), rest).catch(refused);
-  // Hiện ngay để mở được trang playlist, không đợi Firestore báo lại.
+  // Show it right away so the playlist page can open without waiting for Firestore.
   set({ data: { ...state.data, playlists: [list, ...state.data.playlists.filter((p) => p.id !== id)] } });
   return list;
 }
@@ -423,11 +424,11 @@ export const addToPlaylist = (id: string, song: string) => patchList(id, { songs
 export const removeFromPlaylist = (id: string, song: string) => patchList(id, { songs: arrayRemove(song) });
 export const deletePlaylist = (id: string) => deleteDoc(under('playlists', id)).catch(refused);
 
-/* ---------- Bài hát ---------- */
+/* ---------- Songs ---------- */
 
 export const allSongs = (s: State = state) => [...catalog, ...s.shared, ...s.mine];
 export const findSong = (id: string) => catalog.find((x) => x.id === id) ?? state.shared.find((x) => x.id === id) ?? state.mine.find((x) => x.id === id);
-/** Bài tự thêm mà chưa tải lên Firebase thì chỉ máy có file mới phát được. */
+/** Until a person's own song is uploaded to Firebase, only the device with the file can play it. */
 export const canPlay = (id: string) => {
   const s = findSong(id);
   return !!s && (!!s.src || !!s.cloud || state.here.has(id));
@@ -437,7 +438,7 @@ export const pickSongs = (ids: string[]) => ids.map(findSong).filter((x): x is S
 const path = (s: Song) => (s.shared ? `library/${s.id}` : `music/${me().uid}/${s.id}`);
 const urls = new Map<string, string>();
 
-/** Địa chỉ nghe trực tiếp từ Firebase Storage. */
+/** The address for streaming straight from Firebase Storage. */
 export async function songUrl(s: Song) {
   const known = urls.get(s.id);
   if (known) return known;
@@ -446,7 +447,7 @@ export async function songUrl(s: Song) {
   return url;
 }
 
-/** Chưa bật Storage trong Firebase thì nhạc tự thêm chỉ nằm trên máy. */
+/** Until Storage is turned on in Firebase, people's own music stays on their device. */
 export const canUpload = !!storage.app.options.storageBucket;
 const busy = new Set<string>();
 const progress = (id: string, pct: number | null) => {
@@ -470,7 +471,7 @@ async function upload(song: Song, file: Blob) {
 }
 
 let warned = false;
-/** Tải lên những bài còn nằm lại trên máy này, ví dụ vì lúc thêm bị mất mạng. */
+/** Uploads songs still waiting on this device, for example because the connection dropped while adding them. */
 async function resumeUploads() {
   const uid = auth.currentUser?.uid;
   if (!canUpload || !navigator.onLine) return;
@@ -481,7 +482,7 @@ async function resumeUploads() {
       if (await upload(s, row.file)) await updateDoc(under('songs', s.id), { cloud: true });
     } catch (e) {
       console.error(e);
-      if (!warned) toast('Chưa tải được nhạc lên Firebase. Bài vẫn nghe được trên máy này.');
+      if (!warned) toast("Couldn't upload your music to Firebase yet. You can still play it on this device.");
       warned = true;
       return;
     }
@@ -492,24 +493,24 @@ window.addEventListener('online', () => void resumeUploads());
 const MAX_MB = 25;
 export const MAX_SONGS = 100;
 
-/** Thêm file nhạc: vào thư viện riêng, hoặc vào kho chung nếu là người quản lý. */
+/** Adds music files to the person's own library, or to the shared one for managers. */
 export async function importFiles(files: File[], shared = false) {
   const failed: string[] = [];
   let added = 0;
   for (const file of files) {
     try {
-      if (file.size > MAX_MB * 1024 * 1024) throw new Error('to quá');
-      if (!shared && state.mine.length >= MAX_SONGS) throw new Error('đầy');
+      if (file.size > MAX_MB * 1024 * 1024) throw new Error('too big');
+      if (!shared && state.mine.length >= MAX_SONGS) throw new Error('full');
       const { duration, peaks } = await analyse(file);
       const base = file.name.replace(/\.[^.]+$/, '').replace(/_/g, ' ').trim() || file.name;
       const cut = base.indexOf(' - ');
       const fields = {
         title: (cut > 0 ? base.slice(cut + 3).trim() : base).slice(0, 200) || base,
-        artist: (cut > 0 ? base.slice(0, cut).trim() : 'Chưa rõ nghệ sĩ').slice(0, 200),
+        artist: (cut > 0 ? base.slice(0, cut).trim() : 'Unknown artist').slice(0, 200),
         genre: 'other', colors: paletteFor(base), duration, peaks, size: file.size, at: Date.now(), cloud: shared,
       };
       if (shared) {
-        const id = `chung-${randomId(6)}`;
+        const id = `shared-${randomId(6)}`;
         await upload({ id, shared, ...fields }, file);
         await setDoc(doc(db, 'songs', id), fields);
       } else {
@@ -549,7 +550,7 @@ export async function removeSong(s: Song) {
   if (s.cloud) await deleteObject(fileRef(storage, path(s))).catch(console.error);
 }
 
-/* ---------- Thông báo ---------- */
+/* ---------- Notifications ---------- */
 
 interface Feed { id: string; kind: Notice['kind']; at: number; to?: string; text: string; detail: string; song?: Song }
 
@@ -558,15 +559,15 @@ export function feed(s: State): Feed[] {
   const own = s.notices.map((n): Feed => {
     const base = { id: n.id, kind: n.kind, at: n.at };
     switch (n.kind) {
-      case 'welcome': return { ...base, to: '/tim', text: 'Tài khoản của bạn đã sẵn sàng', detail: 'Bấm trái tim để lưu bài, hoặc tạo playlist đầu tiên.' };
-      case 'login': return { ...base, to: '/cai-dat', text: `Đăng nhập trên máy mới: ${n.detail}`, detail: 'Nếu không phải bạn, hãy đổi mật khẩu ngay.' };
-      case 'password': return { ...base, to: '/cai-dat', text: 'Mật khẩu vừa được đổi', detail: 'Các máy khác sẽ phải đăng nhập lại.' };
-      default: return { ...base, to: '/cai-dat', text: `Đã nối với ${NAMES[n.detail as Social] ?? n.detail}`, detail: 'Từ giờ bạn đăng nhập được bằng tài khoản này.' };
+      case 'welcome': return { ...base, to: '/search', text: 'Your account is ready', detail: 'Tap the heart to save a song, or create your first playlist.' };
+      case 'login': return { ...base, to: '/settings', text: `New sign-in: ${n.detail}`, detail: 'If this wasn\'t you, change your password now.' };
+      case 'password': return { ...base, to: '/settings', text: 'Your password was changed', detail: 'Other devices will have to log in again.' };
+      default: return { ...base, to: '/settings', text: `${NAMES[n.detail as Social] ?? n.detail} connected`, detail: 'You can now sign in with this account.' };
     }
   });
   const fresh = [
-    ...albums.map((a): Feed => ({ id: a.id, kind: 'album', at: a.added, to: `/album/${a.id}`, text: `Album mới: ${a.name}`, detail: `${catalog.filter((x) => x.album === a.id).length} bài`, song: findSong(a.cover) })),
-    ...s.shared.slice(0, 20).map((x): Feed => ({ id: x.id, kind: 'album', at: x.at ?? 0, to: `/the-loai/${x.genre}`, text: `Bài mới: ${x.title}`, detail: x.artist, song: x })),
+    ...albums.map((a): Feed => ({ id: a.id, kind: 'album', at: a.added, to: `/album/${a.id}`, text: `New album: ${a.name}`, detail: many(catalog.filter((x) => x.album === a.id).length, 'song'), song: findSong(a.cover) })),
+    ...s.shared.slice(0, 20).map((x): Feed => ({ id: x.id, kind: 'album', at: x.at ?? 0, to: `/genre/${x.genre}`, text: `New song: ${x.title}`, detail: x.artist, song: x })),
   ];
   return [...own, ...fresh].sort((a, b) => b.at - a.at);
 }

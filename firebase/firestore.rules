@@ -6,7 +6,7 @@ service cloud.firestore {
     function admin() { return signedIn() && exists(/databases/$(db)/documents/admins/$(request.auth.uid)); }
     function text(v, max) { return v is string && v.size() > 0 && v.size() <= max; }
 
-    // Người quản lý kho nhạc chung. Chỉ thêm được trong trang Firebase, app không tự ghi được.
+    // People who manage the shared library. They can only be added in the Firebase console, never by the app itself.
     match /admins/{uid} {
       allow get: if owner(uid);
     }
@@ -39,7 +39,7 @@ service cloud.firestore {
 
       match /songs/{id} {
         allow read, delete: if owner(uid);
-        // Mỗi bài phải nằm trong danh sách "uploads" (tối đa 100 bài) để không ai chất đầy kho.
+        // Every song must be listed in "uploads" (100 at most), so nobody can fill up the storage.
         allow create, update: if owner(uid) && song() && id in getAfter(/databases/$(db)/documents/users/$(uid)).data.uploads;
       }
 
@@ -63,14 +63,14 @@ service cloud.firestore {
         && d.cloud is bool && d.at is number;
     }
 
-    // Kho nhạc chung: ai đăng nhập cũng nghe được, chỉ người quản lý thêm hoặc sửa.
+    // Shared library: anyone signed in can listen, only managers can add or edit.
     match /songs/{id} {
       allow read: if signedIn();
       allow create, update: if admin() && song();
       allow delete: if admin();
     }
 
-    // Tổng lượt nghe và lượt thích. Chỉ cộng trừ được 1, và phải khớp với thay đổi trong hồ sơ của chính người đó.
+    // Total plays and likes. They only move by 1, and must match a change in the person's own profile.
     match /stats/{id} {
       function me() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
       function meAfter() { return getAfter(/databases/$(db)/documents/users/$(request.auth.uid)).data; }

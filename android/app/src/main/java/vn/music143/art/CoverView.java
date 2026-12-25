@@ -14,7 +14,7 @@ import androidx.appcompat.widget.AppCompatImageView;
 import vn.music143.model.Song;
 import vn.music143.model.SongGroup;
 
-/** Bìa vuông bo góc, hoặc tròn với nghệ sĩ. */
+/** A square cover with rounded corners, or a round one for artists. */
 public class CoverView extends AppCompatImageView {
     private static final LruCache<String, Bitmap> CACHE = new LruCache<String, Bitmap>(12 * 1024) {
         @Override

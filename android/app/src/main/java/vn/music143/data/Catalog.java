@@ -20,7 +20,7 @@ import java.util.Map;
 import vn.music143.model.Album;
 import vn.music143.model.Song;
 
-/** Nhạc có sẵn trong app, và danh sách album, thể loại. */
+/** The songs built into the app, plus the lists of albums and genres. */
 public final class Catalog {
     private Catalog() {}
 
@@ -28,33 +28,33 @@ public final class Catalog {
 
     public static final Map<String, String> GENRES = new LinkedHashMap<>();
     static {
-        GENRES.put("classical", "Cổ điển");
-        GENRES.put("christmas", "Giáng sinh");
+        GENRES.put("classical", "Classical");
+        GENRES.put("christmas", "Christmas");
         GENRES.put("lofi", "Lo-fi");
-        GENRES.put("electronic", "Điện tử");
+        GENRES.put("electronic", "Electronic");
         GENRES.put("rock", "Rock");
         GENRES.put("vpop", "V-pop");
         GENRES.put("usuk", "US-UK");
         GENRES.put("kpop", "K-pop");
-        GENRES.put("other", "Khác");
+        GENRES.put("other", "Other");
     }
 
-    /** Mới nhất đứng đầu. */
+    /** Newest first. */
     public static final List<Album> ALBUMS = Arrays.asList(
-            new Album("dem-noel", "Đêm Noel", "jingle-bells", 1797984000000L),
-            new Album("dien-cao-the", "Điện cao thế", "xa-lo-nua-dem", 1797897600000L),
-            new Album("gac-xep", "Gác xép ngày mưa", "mua-dau-hem", 1797811200000L),
-            new Album("co-dien", "Cổ điển bỏ túi", "hoan-ca", 1797724800000L));
+            new Album("christmas-eve", "Christmas Eve", "jingle-bells", 1797984000000L),
+            new Album("high-voltage", "High Voltage", "midnight-highway", 1797897600000L),
+            new Album("rainy-attic", "Rainy Day Attic", "rain-in-the-alley", 1797811200000L),
+            new Album("pocket-classics", "Pocket Classics", "ode-to-joy", 1797724800000L));
 
     private static final Map<String, String> ABOUT = new HashMap<>();
     static {
-        ABOUT.put("Ludwig van Beethoven", "Nhà soạn nhạc người Đức, 1770 đến 1827.");
-        ABOUT.put("Johann Pachelbel", "Nhà soạn nhạc người Đức thời Baroque, 1653 đến 1706.");
-        ABOUT.put("Erik Satie", "Nhà soạn nhạc người Pháp, 1866 đến 1925.");
-        ABOUT.put("James Lord Pierpont", "Nhạc sĩ người Mỹ, 1822 đến 1893.");
-        ABOUT.put("Franz Xaver Gruber", "Thầy giáo và nghệ sĩ đàn organ người Áo, 1787 đến 1863.");
-        ABOUT.put("Dân ca Anh", "Bài hát dân gian, không rõ tác giả.");
-        ABOUT.put("Moozik", "Nhạc viết riêng cho app này.");
+        ABOUT.put("Ludwig van Beethoven", "German composer, 1770 to 1827.");
+        ABOUT.put("Johann Pachelbel", "German Baroque composer, 1653 to 1706.");
+        ABOUT.put("Erik Satie", "French composer, 1866 to 1925.");
+        ABOUT.put("James Lord Pierpont", "American songwriter, 1822 to 1893.");
+        ABOUT.put("Franz Xaver Gruber", "Austrian teacher and organist, 1787 to 1863.");
+        ABOUT.put("Traditional Carol", "An old English carol, author unknown.");
+        ABOUT.put("Moozik", "Music written for this app.");
     }
 
     private static final int[][] PALETTES = {
@@ -69,7 +69,7 @@ public final class Catalog {
 
     public static String genreName(String id) {
         String n = GENRES.get(id);
-        return n == null ? "Khác" : n;
+        return n == null ? "Other" : n;
     }
 
     public static String about(String artist) {
@@ -98,7 +98,7 @@ public final class Catalog {
             for (int i = 0; i < all.length(); i++) list.add(read(all.getJSONObject(i)));
             songs = Collections.unmodifiableList(list);
         } catch (IOException | JSONException e) {
-            throw new IllegalStateException("Không đọc được catalog.json", e);
+            throw new IllegalStateException("Couldn't read catalog.json", e);
         }
     }
 

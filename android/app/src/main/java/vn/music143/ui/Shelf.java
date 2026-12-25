@@ -13,7 +13,7 @@ import vn.music143.model.Song;
 import vn.music143.model.SongGroup;
 import vn.music143.player.Music;
 
-/** Một hàng thẻ vuốt ngang, ví dụ "Album cho bạn". Không có gì thì tự ẩn. */
+/** A row of cards to swipe sideways, such as "Albums for you". Hides itself when empty. */
 class Shelf {
     static class Card {
         String title;

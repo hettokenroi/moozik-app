@@ -1,4 +1,4 @@
-// Kiểm tra bản nhạc: nốt giai điệu ở phách mạnh có thuộc hợp âm đang vang không, và bài có đoạn câm bất thường không.
+// Checks the scores: do the melody notes on strong beats belong to the chord being played, and is there an unusually long silence?
 import { songs } from './songs.mjs';
 let bad = 0;
 for (const s of songs) {
@@ -17,6 +17,6 @@ for (const s of songs) {
   for (const [b, d] of all) { gap = Math.max(gap, b - end); end = Math.max(end, b + d); }
   const rate = hit ? clash / hit : 0;
   if (gap > 2 || rate > 0.2) bad++;
-  console.log(s.id.padEnd(18), `dài ${end.toFixed(1)} phách`, `| nốt mạnh ${hit}, nghịch ${clash} (${Math.round(rate * 100)}%)`, `| lặng dài nhất ${gap.toFixed(2)} phách`);
+  console.log(s.id.padEnd(20), `${end.toFixed(1)} beats long`, `| ${hit} strong notes, ${clash} clash (${Math.round(rate * 100)}%)`, `| longest silence ${gap.toFixed(2)} beats`);
 }
 process.exitCode = bad ? 1 : 0;

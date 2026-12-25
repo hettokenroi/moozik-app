@@ -15,23 +15,23 @@ public class Song {
     public String artist;
     public String genre = "other";
     public String album;
-    /** Màu nền, màu nét vẽ và màu nhấn của bìa. */
+    /** The background, line and accent colours of the cover. */
     public int[] colors;
-    /** Tính bằng giây. */
+    /** In seconds. */
     public double duration;
-    /** Bài có sẵn trong app thì file nằm trong thư mục assets. */
+    /** Built-in songs have their files in the assets folder. */
     public String asset;
-    /** Bản nhạc: mỗi nốt gồm lúc bắt đầu, độ dài và cao độ. Dùng để vẽ bìa. */
+    /** The score: each note has a start, a length and a pitch. Used to draw the cover. */
     public double[][] notes;
-    /** File tự thêm không có bản nhạc thì vẽ theo độ to nhỏ. */
+    /** Files without a score are drawn from how loud the sound is. */
     public float[] peaks = {};
     public long size;
     public long at;
-    /** Nhạc riêng của người dùng. */
+    /** The person's own music. */
     public boolean mine;
-    /** Bài trong kho chung do người quản lý đưa lên. */
+    /** A song in the shared library, added by a manager. */
     public boolean shared;
-    /** File đã nằm trên Firebase Storage. */
+    /** The file is on Firebase Storage. */
     public boolean cloud;
 
     public static Song from(DocumentSnapshot d, boolean mine) {

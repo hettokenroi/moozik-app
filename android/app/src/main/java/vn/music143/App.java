@@ -15,8 +15,8 @@ import vn.music143.data.Catalog;
 import vn.music143.data.Store;
 
 public class App extends Application {
-    /** Bật Storage trong Firebase (cần gói Blaze) rồi đổi thành true thì nhạc tự thêm sẽ được tải lên. */
-    public static final boolean UPLOAD = BuildConfig.THU;
+    /** Turn on Storage in Firebase (needs the Blaze plan), then set this to true to upload the music people add. */
+    public static final boolean UPLOAD = BuildConfig.DEMO;
 
     private static App app;
     private static Toast toast;
@@ -25,7 +25,7 @@ public class App extends Application {
         return app;
     }
 
-    /** Lựa chọn riêng của máy này, ví dụ giao diện tối hay sáng. */
+    /** Settings kept on this device only, such as the dark or light theme. */
     public static SharedPreferences prefs() {
         return app.getSharedPreferences("music143", MODE_PRIVATE);
     }
@@ -54,13 +54,13 @@ public class App extends Application {
         super.onCreate();
         app = this;
         applyTheme();
-        if (BuildConfig.THU) {
+        if (BuildConfig.DEMO) {
             FirebaseAuth.getInstance().useEmulator("10.0.2.2", 9099);
             FirebaseFirestore.getInstance().useEmulator("10.0.2.2", 8180);
             FirebaseStorage.getInstance().useEmulator("10.0.2.2", 9199);
         }
-        // Email xác nhận và đặt lại mật khẩu gửi bằng tiếng Việt, giống bản web.
-        FirebaseAuth.getInstance().setLanguageCode("vi");
+        // Confirmation and password emails are sent in English, like on the web.
+        FirebaseAuth.getInstance().setLanguageCode("en");
         Catalog.load(this);
         Store.get().start();
     }

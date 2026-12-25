@@ -1,7 +1,7 @@
-// Bản nhạc của 13 bài mẫu. Bảy bài đầu là giai điệu đã hết bản quyền, sáu bài sau soạn riêng cho app.
+// The scores of the 13 sample songs. The first seven melodies are in the public domain, the last six were written for this app.
 import { midi, rng } from './synth.mjs';
 
-// "E5 D#5:2 r" -> nốt, nốt dài gấp đôi, dấu lặng. unit là độ dài mặc định (tính theo phách).
+// "E5 D#5:2 r" -> a note, a note twice as long, a rest. unit is the default length, in beats.
 export function parse(text, unit = 1) {
   let at = 0;
   const out = [];
@@ -33,10 +33,10 @@ const line = (c, inst, notes, at, vel, o = {}) => {
 
 export const songs = [
   {
-    id: 'fur-elise', title: 'Für Elise', artist: 'Ludwig van Beethoven', genre: 'classical', album: 'co-dien', bpm: 72, reverb: 0.2,
+    id: 'fur-elise', title: 'Für Elise', artist: 'Ludwig van Beethoven', genre: 'classical', album: 'pocket-classics', bpm: 72, reverb: 0.2,
     colors: ['#1f4d3a', '#f3e6c4', '#ffb000'],
     build(c) {
-      const u = 0.25; // nốt móc kép
+      const u = 0.25; // sixteenth note
       const A1 = 'E5 D#5 E5 B4 D5 C5 | A4:2 r C4 E4 A4 | B4:2 r E4 G#4 B4 | C5:2 r E4 E5 D#5 |';
       const A2 = 'E5 D#5 E5 B4 D5 C5 | A4:2 r C4 E4 A4 | B4:2 r E4 C5 B4 |';
       const B = 'A4:2 r B4 C5 D5 | E5:3 G4 F5 E5 | D5:3 F4 E5 D5 | C5:3 E4 D5 C5 | B4:2 r E4 E5 r | r E5 E6 r r D#5 | E5 r r D#5 E5 D#5 |';
@@ -51,7 +51,7 @@ export const songs = [
     },
   },
   {
-    id: 'canon', title: 'Canon cung Rê trưởng', artist: 'Johann Pachelbel', genre: 'classical', album: 'co-dien', bpm: 76, reverb: 0.3,
+    id: 'canon', title: 'Canon in D', artist: 'Johann Pachelbel', genre: 'classical', album: 'pocket-classics', bpm: 76, reverb: 0.3,
     colors: ['#c8372d', '#ffe3b0', '#1b1b1f'],
     build(c) {
       const ground = parse('D3 A2 B2 F#2 G2 D2 G2 A2', 2);
@@ -75,7 +75,7 @@ export const songs = [
     },
   },
   {
-    id: 'gymnopedie', title: 'Gymnopédie số 1', artist: 'Erik Satie', genre: 'classical', album: 'co-dien', bpm: 80, reverb: 0.32,
+    id: 'gymnopedie', title: 'Gymnopédie No. 1', artist: 'Erik Satie', genre: 'classical', album: 'pocket-classics', bpm: 80, reverb: 0.32,
     colors: ['#dde3ea', '#24405c', '#d9482b'],
     build(c) {
       const G = ['G2', ['B3', 'D4', 'F#4']];
@@ -90,7 +90,7 @@ export const songs = [
     },
   },
   {
-    id: 'hoan-ca', title: 'Khúc hoan ca', artist: 'Ludwig van Beethoven', genre: 'classical', album: 'co-dien', bpm: 126, reverb: 0.26,
+    id: 'ode-to-joy', title: 'Ode to Joy', artist: 'Ludwig van Beethoven', genre: 'classical', album: 'pocket-classics', bpm: 126, reverb: 0.26,
     colors: ['#f2b705', '#1d1d22', '#c8321f'],
     build(c) {
       const a = 'F#4 F#4 G4 A4 | A4 G4 F#4 E4 | D4 D4 E4 F#4 |';
@@ -113,7 +113,7 @@ export const songs = [
     },
   },
   {
-    id: 'jingle-bells', title: 'Jingle Bells', artist: 'James Lord Pierpont', genre: 'christmas', album: 'dem-noel', bpm: 196, reverb: 0.16,
+    id: 'jingle-bells', title: 'Jingle Bells', artist: 'James Lord Pierpont', genre: 'christmas', album: 'christmas-eve', bpm: 196, reverb: 0.16,
     colors: ['#b3202a', '#ffffff', '#f7c948'],
     build(c) {
       const verse = parse('D4 B4 A4 G4 | D4:3 D4:0.5 D4:0.5 | D4 B4 A4 G4 | E4:4 | E4 C5 B4 A4 | F#4:4 | D5 D5 C5 A4 | B4:4 | D4 B4 A4 G4 | D4:4 | D4 B4 A4 G4 | E4:3 E4 | E4 C5 B4 A4 | D5 D5 D5 D5 | E5 D5 C5 A4 | G4:2 D5:2');
@@ -140,7 +140,7 @@ export const songs = [
     },
   },
   {
-    id: 'dem-thanh', title: 'Đêm thánh vô cùng', artist: 'Franz Xaver Gruber', genre: 'christmas', album: 'dem-noel', bpm: 92, reverb: 0.38,
+    id: 'silent-night', title: 'Silent Night', artist: 'Franz Xaver Gruber', genre: 'christmas', album: 'christmas-eve', bpm: 92, reverb: 0.38,
     colors: ['#14284b', '#f4ebd0', '#f7c948'],
     build(c) {
       const s = 'G4:1.5 A4:0.5 G4 | E4:3 |';
@@ -156,7 +156,7 @@ export const songs = [
     },
   },
   {
-    id: 'merry-christmas', title: 'We Wish You a Merry Christmas', artist: 'Dân ca Anh', genre: 'christmas', album: 'dem-noel', bpm: 184, reverb: 0.18,
+    id: 'merry-christmas', title: 'We Wish You a Merry Christmas', artist: 'Traditional Carol', genre: 'christmas', album: 'christmas-eve', bpm: 184, reverb: 0.18,
     colors: ['#0e6b4f', '#fff2d8', '#ff6b4a'],
     build(c) {
       const a = 'G4 G4:0.5 A4:0.5 G4:0.5 F#4:0.5 | E4 E4 E4 | A4 A4:0.5 B4:0.5 A4:0.5 G4:0.5 | F#4 D4 D4 | B4 B4:0.5 C5:0.5 B4:0.5 A4:0.5 | G4 E4 D4:0.5 D4:0.5 | E4 A4 F#4 | G4:2 D4 |';
@@ -183,7 +183,7 @@ export const songs = [
     },
   },
   {
-    id: 'mua-dau-hem', title: 'Mưa đầu hẻm', artist: 'Moozik', genre: 'lofi', album: 'gac-xep', bpm: 76, reverb: 0.2, rain: 0.1,
+    id: 'rain-in-the-alley', title: 'Rain in the Alley', artist: 'Moozik', genre: 'lofi', album: 'rainy-attic', bpm: 76, reverb: 0.2, rain: 0.1,
     colors: ['#6f8fa6', '#12202b', '#ffe27a'],
     build(c) {
       const prog = ['Dm9', 'G13', 'Cmaj9', 'Am7'];
@@ -196,7 +196,7 @@ export const songs = [
     },
   },
   {
-    id: 'ca-phe-tang-ba', title: 'Cà phê tầng ba', artist: 'Moozik', genre: 'lofi', album: 'gac-xep', bpm: 84, reverb: 0.16, rain: 0.03,
+    id: 'third-floor-coffee', title: 'Third-Floor Coffee', artist: 'Moozik', genre: 'lofi', album: 'rainy-attic', bpm: 84, reverb: 0.16, rain: 0.03,
     colors: ['#7a4b2e', '#ffe9cf', '#ffc247'],
     build(c) {
       const prog = ['Fmaj9', 'Em7', 'Dm9', 'Cmaj9'];
@@ -208,7 +208,7 @@ export const songs = [
     },
   },
   {
-    id: 'xa-lo-nua-dem', title: 'Xa lộ nửa đêm', artist: 'Moozik', genre: 'electronic', album: 'dien-cao-the', bpm: 112, reverb: 0.22,
+    id: 'midnight-highway', title: 'Midnight Highway', artist: 'Moozik', genre: 'electronic', album: 'high-voltage', bpm: 112, reverb: 0.22,
     colors: ['#101820', '#ff5a36', '#ffd21f'],
     build(c) {
       const prog = ['Am', 'F', 'C', 'G'];
@@ -237,7 +237,7 @@ export const songs = [
     },
   },
   {
-    id: 'thang-may-so-8', title: 'Thang máy số 8', artist: 'Moozik', genre: 'electronic', album: 'dien-cao-the', bpm: 122, reverb: 0.18,
+    id: 'elevator-no-8', title: 'Elevator No. 8', artist: 'Moozik', genre: 'electronic', album: 'high-voltage', bpm: 122, reverb: 0.18,
     colors: ['#18a999', '#06231f', '#fff06a'],
     build(c) {
       const prog = ['Fm', 'Db', 'Ab', 'Eb'];
@@ -266,7 +266,7 @@ export const songs = [
     },
   },
   {
-    id: 'cup-dien', title: 'Cúp điện', artist: 'Moozik', genre: 'rock', album: 'dien-cao-the', bpm: 148, reverb: 0.1,
+    id: 'blackout', title: 'Blackout', artist: 'Moozik', genre: 'rock', album: 'high-voltage', bpm: 148, reverb: 0.1,
     colors: ['#1b1b1b', '#f2f2f2', '#ff3b1f'],
     build(c) {
       const riff = [['E2', 0, 0.5], ['E2', 0.5, 0.5], ['G2', 1, 1], ['E2', 2, 0.5], ['A2', 2.5, 1], ['G2', 3.5, 0.5]];
@@ -304,7 +304,7 @@ export const songs = [
     },
   },
   {
-    id: 'ao-mua-hai-nguoi', title: 'Áo mưa hai người', artist: 'Moozik', genre: 'rock', album: 'gac-xep', bpm: 88, reverb: 0.24,
+    id: 'raincoat-for-two', title: 'Raincoat for Two', artist: 'Moozik', genre: 'rock', album: 'rainy-attic', bpm: 88, reverb: 0.24,
     colors: ['#f06a3c', '#1a1310', '#fff1d0'],
     build(c) {
       const prog = ['D', 'A', 'Bm', 'G'];

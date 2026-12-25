@@ -11,8 +11,8 @@ interface Mark {
 }
 
 /**
- * Biến bản nhạc thành các cung tròn: góc là thời điểm, bán kính là cao độ, chiều dài là độ dài nốt.
- * Bài không có bản nhạc (file tự thêm) thì vẽ theo độ to nhỏ của âm thanh.
+ * Turns a score into arcs: the angle is the time, the radius is the pitch and the arc length is the note length.
+ * Songs without a score (files added by people) are drawn from how loud the sound is.
  */
 export function marks(song: Song, whole: boolean): Mark[] {
   if (song.notes?.length) {
@@ -51,7 +51,7 @@ function luminance(hex: string) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** Màu chữ đọc rõ nhất trên nền cho trước. */
+/** The text colour that reads best on a given background. */
 export const textOn = (hex: string) => {
   const l = luminance(hex);
   return 1.05 / (l + 0.05) > (l + 0.05) / 0.058 ? '#ffffff' : '#16171d';

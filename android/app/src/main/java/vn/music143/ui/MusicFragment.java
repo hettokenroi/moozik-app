@@ -22,7 +22,7 @@ import vn.music143.model.Place;
 import vn.music143.model.Song;
 import vn.music143.player.Music;
 
-/** Trình phát toàn màn hình: đĩa quay, tua bài, chuyển bài, trộn bài, lặp lại. */
+/** The full-screen player: spinning disc, seeking, changing songs, shuffle, repeat. */
 public class MusicFragment extends Page<FragmentMusicBinding> {
     private final Handler clock = new Handler(Looper.getMainLooper());
     private boolean dragging;
@@ -107,7 +107,7 @@ public class MusicFragment extends Page<FragmentMusicBinding> {
 
         Place from = Music.from();
         boolean known = from != null && !from.to.startsWith("/#");
-        ui.placeKind.setText(known ? "Đang phát từ " + from.kind.toLowerCase(Locale.ROOT) : "Đang phát");
+        ui.placeKind.setText(known ? "Playing from " + from.kind.toLowerCase(Locale.ROOT) : "Now playing");
         ui.placeName.setText(known ? from.name : "");
         Ui.show(ui.placeName, known);
         ui.place.setOnClickListener(known ? v -> main().open(from.to) : null);
@@ -117,7 +117,7 @@ public class MusicFragment extends Page<FragmentMusicBinding> {
         ui.disc.invalidate();
         ui.title.setText(s.title);
         ui.artist.setText(s.artist);
-        ui.artist.setOnClickListener(v -> main().open("/nghe-si/" + Text.slug(s.artist)));
+        ui.artist.setOnClickListener(v -> main().open("/artist/" + Text.slug(s.artist)));
         Ui.like(ui.like, s, ink);
         ui.more.setOnClickListener(v -> Sheets.song(main(), s, null));
         ui.add.setOnClickListener(v -> Sheets.addToPlaylist(main(), s));
@@ -131,17 +131,17 @@ public class MusicFragment extends Page<FragmentMusicBinding> {
 
         ui.play.setBackgroundTintList(ColorStateList.valueOf(ink));
         ui.play.setImageResource(Music.playing() ? R.drawable.ic_pause : R.drawable.ic_play);
-        ui.play.setContentDescription(Music.playing() ? "Tạm dừng" : "Phát");
+        ui.play.setContentDescription(Music.playing() ? "Pause" : "Play");
         Ui.tint(ui.play, s.colors[0]);
         SongListFragment.mode(ui.shuffle, Music.shuffle(), ink);
         String repeat = Music.repeat();
         SongListFragment.mode(ui.repeat, !repeat.equals("off"), ink);
         ui.repeat.setImageResource(repeat.equals("one") ? R.drawable.ic_repeat_one : R.drawable.ic_repeat);
-        ui.repeat.setContentDescription(repeat.equals("one") ? "Lặp lại: một bài" : repeat.equals("all") ? "Lặp lại: cả danh sách" : "Lặp lại: tắt");
+        ui.repeat.setContentDescription(repeat.equals("one") ? "Repeat: one song" : repeat.equals("all") ? "Repeat: whole list" : "Repeat: off");
 
         List<Song> next = Music.upNext();
-        ui.upNext.setText(repeat.equals("one") ? "Đang lặp lại bài này" : !next.isEmpty() ? "Tiếp theo: " + next.get(0).title
-                : repeat.equals("all") ? "Hết danh sách thì phát lại từ đầu" : "Hết danh sách sau bài này");
+        ui.upNext.setText(repeat.equals("one") ? "Repeating this song" : !next.isEmpty() ? "Up next: " + next.get(0).title
+                : repeat.equals("all") ? "Starts over at the end of the list" : "The list ends after this song");
         clock.removeCallbacks(tick);
         tick.run();
         if (isResumed()) main().tintBars();

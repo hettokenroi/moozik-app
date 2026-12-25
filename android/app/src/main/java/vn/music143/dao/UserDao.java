@@ -25,7 +25,7 @@ import vn.music143.App;
 import vn.music143.data.Store;
 import vn.music143.model.Song;
 
-/** Tài khoản và hồ sơ người dùng. */
+/** The person's account and profile. */
 public final class UserDao {
     private UserDao() {}
 
@@ -35,18 +35,18 @@ public final class UserDao {
         return FirebaseAuth.getInstance();
     }
 
-    /* ---------- Kiểm tra ô nhập ---------- */
+    /* ---------- Checking fields ---------- */
 
     private static Fail badName(String name) {
-        return name.trim().length() < 2 ? new Fail(Fail.Field.NAME, "Tên cần ít nhất 2 ký tự.") : null;
+        return name.trim().length() < 2 ? new Fail(Fail.Field.NAME, "Your name needs at least 2 characters.") : null;
     }
 
     private static Fail badEmail(String email) {
-        return Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() ? null : new Fail(Fail.Field.EMAIL, "Email chưa đúng, ví dụ: ten@gmail.com.");
+        return Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches() ? null : new Fail(Fail.Field.EMAIL, "That email doesn't look right. Example: name@gmail.com.");
     }
 
     private static Fail badPassword(String password) {
-        return password.length() < 6 ? new Fail(Fail.Field.PASSWORD, "Mật khẩu cần ít nhất 6 ký tự.") : null;
+        return password.length() < 6 ? new Fail(Fail.Field.PASSWORD, "Your password needs at least 6 characters.") : null;
     }
 
     private static Fail first(Fail... fails) {
@@ -58,7 +58,7 @@ public final class UserDao {
         task.addOnCompleteListener(t -> done.done(t.isSuccessful() ? null : Fail.of(t.getException(), password)));
     }
 
-    /* ---------- Đăng ký, đăng nhập ---------- */
+    /* ---------- Signing up and in ---------- */
 
     public static void register(String name, String email, String password, Fail.Done done) {
         Fail bad = first(badName(name), badEmail(email), badPassword(password));
@@ -74,7 +74,7 @@ public final class UserDao {
     }
 
     public static void login(String email, String password, Fail.Done done) {
-        Fail bad = first(badEmail(email), password.isEmpty() ? new Fail(Fail.Field.PASSWORD, "Nhập mật khẩu.") : null);
+        Fail bad = first(badEmail(email), password.isEmpty() ? new Fail(Fail.Field.PASSWORD, "Enter your password.") : null);
         if (bad != null) done.done(bad);
         else finish(auth().signInWithEmailAndPassword(email.trim(), password), Fail.Field.PASSWORD, done);
     }
@@ -89,16 +89,16 @@ public final class UserDao {
             done.done(bad);
             return;
         }
-        // Không nói email nào có tài khoản, để người lạ không dò được.
+        // Never reveal which emails have accounts, so strangers can't probe for them.
         finish(auth().sendPasswordResetEmail(email.trim()), Fail.Field.OLD, f -> done.done(f != null && f.field == Fail.Field.OLD ? null : f));
     }
 
-    /** Đợi ghi xong chỗ đang nghe dở rồi mới đăng xuất. Mất mạng thì chỉ đợi hai giây. */
+    /** Waits until the last position is saved before logging out. Offline, it only waits two seconds. */
     public static void logout() {
         Tasks.withTimeout(Store.db().waitForPendingWrites(), 2, TimeUnit.SECONDS).addOnCompleteListener(t -> auth().signOut());
     }
 
-    /* ---------- Hồ sơ ---------- */
+    /* ---------- Profile ---------- */
 
     static Map<String, Object> map(Object... kv) {
         Map<String, Object> m = new HashMap<>();
@@ -110,17 +110,21 @@ public final class UserDao {
         return map("kind", kind, "detail", detail, "at", System.currentTimeMillis());
     }
 
-    /** Tên máy này, ghi trong hồ sơ để biết khi nào có máy mới đăng nhập. */
+    /** The name of this phone, kept in the profile to tell when a new device signs in. */
     public static String device() {
-        String name = ("Moozik App trên " + Build.MANUFACTURER + " " + Build.MODEL).trim();
+        String name = ("Moozik App on " + phone()).trim();
         return name.substring(0, Math.min(100, name.length()));
+    }
+
+    public static String phone() {
+        return Build.MANUFACTURER + " " + Build.MODEL;
     }
 
     public static void createProfile() {
         FirebaseUser u = Store.user();
         if (u == null) return;
         String name = !newName.isEmpty() ? newName : u.getDisplayName() != null && !u.getDisplayName().trim().isEmpty() ? u.getDisplayName().trim()
-                : u.getEmail() != null ? u.getEmail().split("@")[0] : "Bạn mới";
+                : u.getEmail() != null ? u.getEmail().split("@")[0] : "New listener";
         newName = "";
         long now = System.currentTimeMillis();
         WriteBatch batch = Store.db().batch();
@@ -132,8 +136,8 @@ public final class UserDao {
     }
 
     public static void refused(Exception e) {
-        android.util.Log.e("Dao", "Firebase từ chối ghi", e);
-        if (Store.user() != null) App.say("Firebase không nhận thay đổi vừa rồi. Thử lại sau nhé.");
+        android.util.Log.e("Dao", "Firebase refused the change", e);
+        if (Store.user() != null) App.say("Firebase didn't accept that change. Try again later.");
     }
 
     static void save(Map<String, Object> fields) {
@@ -146,7 +150,7 @@ public final class UserDao {
         return bad;
     }
 
-    /** Ảnh đã cắt vuông và nén sẵn, dạng "data:image/jpeg;base64,...". Để null thì bỏ ảnh. */
+    /** A picture already cropped to a square and compressed, as "data:image/jpeg;base64,...". Null removes the photo. */
     public static void setPhoto(String data) {
         save(map("photo", data));
     }
@@ -159,7 +163,7 @@ public final class UserDao {
         save(map("seen", System.currentTimeMillis()));
     }
 
-    /* ---------- Mật khẩu và xoá tài khoản ---------- */
+    /* ---------- Password and account deletion ---------- */
 
     public static boolean hasPassword() {
         FirebaseUser u = Store.user();
@@ -181,7 +185,7 @@ public final class UserDao {
         });
     }
 
-    /** Email chỉ đổi sau khi người dùng bấm đường dẫn trong thư gửi tới địa chỉ mới. */
+    /** The email only changes after the person opens the link sent to the new address. */
     public static void changeEmail(String email, String password, Fail.Done done) {
         Fail bad = badEmail(email);
         FirebaseUser u = Store.user();
@@ -193,7 +197,7 @@ public final class UserDao {
         if (Store.user() != null) finish(Store.user().sendEmailVerification(), Fail.Field.FORM, done);
     }
 
-    /** Tài khoản Google thì truyền {@code idToken} vừa xin lại, tài khoản email thì truyền mật khẩu. */
+    /** Google accounts pass a fresh {@code idToken}, email accounts pass the password. */
     public static void deleteAccount(String password, String idToken, Fail.Done done) {
         FirebaseUser u = Store.user();
         if (u == null) return;

@@ -1,3 +1,3 @@
-# Trình quản lý đăng nhập được gọi bằng tên lớp, nên không được đổi tên hay xoá.
+# The credential manager is looked up by class name, so it must not be renamed or removed.
 -if class androidx.credentials.CredentialManager
 -keep class androidx.credentials.playservices.** { *; }

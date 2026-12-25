@@ -6,11 +6,11 @@ import com.google.firebase.FirebaseNetworkException;
 import com.google.firebase.FirebaseTooManyRequestsException;
 import com.google.firebase.auth.FirebaseAuthException;
 
-/** Một lỗi đã đổi thành câu người dùng hiểu được, kèm tên ô nhập bị sai. */
+/** An error turned into something people can understand, along with the field it belongs to. */
 public class Fail {
     public enum Field { NAME, EMAIL, PASSWORD, OLD, FORM }
 
-    /** Nhận kết quả của một việc cần chờ. Không có lỗi thì {@code fail} là null. */
+    /** Receives the result of something that takes time. {@code fail} is null when all went well. */
     public interface Done {
         void done(Fail fail);
     }
@@ -24,30 +24,30 @@ public class Fail {
     }
 
     static Fail of(Exception e, Field password) {
-        if (e instanceof FirebaseNetworkException) return new Fail(Field.FORM, "Không có mạng. Kiểm tra kết nối rồi thử lại.");
-        if (e instanceof FirebaseTooManyRequestsException) return new Fail(Field.FORM, "Thử sai quá nhiều lần. Đợi vài phút rồi thử lại.");
+        if (e instanceof FirebaseNetworkException) return new Fail(Field.FORM, "You're offline. Check your connection and try again.");
+        if (e instanceof FirebaseTooManyRequestsException) return new Fail(Field.FORM, "Too many failed attempts. Wait a few minutes and try again.");
         String code = e instanceof FirebaseAuthException ? ((FirebaseAuthException) e).getErrorCode() : "";
         switch (code) {
             case "ERROR_EMAIL_ALREADY_IN_USE":
-                return new Fail(Field.EMAIL, "Email này đã có tài khoản. Hãy đăng nhập.");
+                return new Fail(Field.EMAIL, "This email already has an account. Log in instead.");
             case "ERROR_INVALID_EMAIL":
-                return new Fail(Field.EMAIL, "Email chưa đúng, ví dụ: ten@gmail.com.");
+                return new Fail(Field.EMAIL, "That email doesn't look right. Example: name@gmail.com.");
             case "ERROR_WEAK_PASSWORD":
-                return new Fail(Field.PASSWORD, "Mật khẩu này dễ đoán quá, thử mật khẩu dài hơn.");
+                return new Fail(Field.PASSWORD, "That password is too easy to guess. Try a longer one.");
             case "ERROR_INVALID_CREDENTIAL":
             case "ERROR_WRONG_PASSWORD":
             case "ERROR_USER_NOT_FOUND":
-                return new Fail(password, password == Field.OLD ? "Mật khẩu hiện tại chưa đúng."
-                        : "Email hoặc mật khẩu chưa đúng. Nếu bạn từng vào bằng Google, hãy bấm \"Tiếp tục với Google\".");
+                return new Fail(password, password == Field.OLD ? "That is not your current password."
+                        : "Wrong email or password. If you signed up with Google, press \"Continue with Google\".");
             case "ERROR_ACCOUNT_EXISTS_WITH_DIFFERENT_CREDENTIAL":
-                return new Fail(Field.FORM, "Email này đã có tài khoản. Hãy đăng nhập bằng cách cũ.");
+                return new Fail(Field.FORM, "This email already has an account. Sign in the way you did before.");
             case "ERROR_USER_MISMATCH":
-                return new Fail(Field.FORM, "Đây không phải tài khoản Google bạn đang dùng trong app.");
+                return new Fail(Field.FORM, "That is not the Google account you use in this app.");
             case "ERROR_REQUIRES_RECENT_LOGIN":
-                return new Fail(Field.FORM, "Để an toàn, hãy đăng xuất, đăng nhập lại rồi thử lần nữa.");
+                return new Fail(Field.FORM, "To keep your account safe, log out, log back in and try again.");
             default:
-                Log.e("Fail", "Lỗi Firebase", e);
-                return new Fail(Field.FORM, "Firebase đang gặp lỗi. Thử lại sau ít phút.");
+                Log.e("Fail", "Firebase error", e);
+                return new Fail(Field.FORM, "Firebase is having a problem. Try again in a few minutes.");
         }
     }
 }

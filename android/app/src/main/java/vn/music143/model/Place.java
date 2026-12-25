@@ -3,7 +3,7 @@ package vn.music143.model;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Nơi một bài đang được phát từ đó, ví dụ một album. */
+/** Where a song is being played from, for example an album. */
 public class Place {
     public final String kind;
     public final String name;

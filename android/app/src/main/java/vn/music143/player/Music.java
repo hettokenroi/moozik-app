@@ -30,7 +30,7 @@ import vn.music143.model.Last;
 import vn.music143.model.Place;
 import vn.music143.model.Song;
 
-/** Điều khiển nhạc từ giao diện: phát, dừng, chuyển bài, trộn bài, lặp lại, hàng chờ. */
+/** Controls the music from the screens: play, pause, change song, shuffle, repeat, queue. */
 public final class Music {
     private Music() {}
 
@@ -41,7 +41,7 @@ public final class Music {
     private static boolean shuffle;
     private static String repeat = "off";
 
-    /** Báo mỗi khi bài đang phát, hàng chờ hoặc trạng thái phát thay đổi. */
+    /** Reports whenever the current song, the queue or the playback state changes. */
     public static LiveData<Integer> live() {
         return live;
     }
@@ -50,7 +50,7 @@ public final class Music {
         live.setValue(live.getValue() + 1);
     }
 
-    /* ---------- Nối với dịch vụ phát nhạc ---------- */
+    /* ---------- Connecting to the playback service ---------- */
 
     public static void connect(Context c) {
         if (connecting != null) return;
@@ -62,7 +62,7 @@ public final class Music {
                 player = f.get();
             } catch (ExecutionException | InterruptedException | CancellationException e) {
                 connecting = null;
-                App.say("Không mở được trình phát nhạc. Mở lại app rồi thử lại.");
+                App.say("Couldn't open the player. Reopen the app and try again.");
                 return;
             }
             player.addListener(new Player.Listener() {
@@ -74,17 +74,17 @@ public final class Music {
                 @Override
                 public void onPlayerError(@NonNull PlaybackException e) {
                     Song s = song();
-                    App.say(s == null ? "Không phát được bài này." : "Không phát được \"" + s.title + "\". Kiểm tra mạng rồi bấm phát lại.");
+                    App.say(s == null ? "Couldn't play this song." : "Couldn't play \"" + s.title + "\". Check your connection and press play again.");
                 }
             });
-            // Dịch vụ có thể vừa bị tắt rồi mở lại, nên hàng chờ phải được dựng lại.
+            // The service may have just been closed and reopened, so the queue has to be built again.
             restoredFor = null;
             restore();
             changed();
         }, ContextCompat.getMainExecutor(c));
     }
 
-    /** Rời app khi nhạc còn chạy: ghi lại chỗ đang nghe, phòng khi máy tắt app hoặc nghe tiếp trên máy khác. */
+    /** Leaving the app with music on: save the position, in case the phone closes the app or listening goes on elsewhere. */
     public static void disconnect() {
         if (player != null && player.isPlaying()) Queue.remember(player);
         if (connecting != null) MediaController.releaseFuture(connecting);
@@ -92,7 +92,7 @@ public final class Music {
         player = null;
     }
 
-    /** Mở lại đúng bài và đúng chỗ đang nghe dở. */
+    /** Reopens the last song at the spot where it stopped. */
     public static void restore() {
         Store s = Store.get();
         if (player == null || !s.ready() || Store.user() == null || Store.user().getUid().equals(restoredFor)) return;
@@ -112,7 +112,7 @@ public final class Music {
         player.prepare();
     }
 
-    /** Đăng xuất: nhớ chỗ đang nghe rồi mới tắt nhạc. */
+    /** Logging out: remember the spot, then stop the music. */
     public static void leave() {
         if (player != null) {
             if (player.isPlaying()) Queue.remember(player);
@@ -124,7 +124,7 @@ public final class Music {
         Queue.from = null;
     }
 
-    /* ---------- Đang phát gì ---------- */
+    /* ---------- What is playing ---------- */
 
     @Nullable
     public static Song song() {
@@ -157,7 +157,7 @@ public final class Music {
         return repeat;
     }
 
-    /** Các bài sẽ phát sau bài hiện tại. */
+    /** The songs that come after the current one. */
     public static List<Song> upNext() {
         List<Song> list = new ArrayList<>();
         if (player != null) for (int i = player.getCurrentMediaItemIndex() + 1; i < player.getMediaItemCount(); i++) {
@@ -167,7 +167,7 @@ public final class Music {
         return list;
     }
 
-    /* ---------- Phát ---------- */
+    /* ---------- Playing ---------- */
 
     private static List<String> ids(List<Song> songs) {
         List<String> list = new ArrayList<>();
@@ -175,7 +175,7 @@ public final class Music {
         return list;
     }
 
-    /** Bỏ những bài chỉ có file ở máy khác, để nhạc không bị dừng giữa chừng. */
+    /** Drops songs whose files are only on another device, so the music doesn't stop halfway. */
     private static List<String> playable(List<String> ids) {
         List<String> list = new ArrayList<>();
         for (Song s : Store.get().pick(ids)) if (Store.get().canPlay(s)) list.add(s.id);
@@ -196,21 +196,21 @@ public final class Music {
         return list;
     }
 
-    /** Phát một danh sách. Có {@code start} thì bắt đầu từ bài đó. */
+    /** Plays a list, starting from {@code start} if given. */
     public static void play(List<Song> songs, @Nullable Song start, Place from) {
         if (player == null || songs.isEmpty()) return;
         if (start != null && !Store.get().canPlay(start)) {
-            App.say("\"" + start.title + "\" mới chỉ có trên máy đã thêm bài này.");
+            App.say("\"" + start.title + "\" is only on the device that added it.");
             return;
         }
         List<String> ids = playable(ids(songs));
         if (ids.isEmpty()) {
-            App.say("Các bài này mới chỉ có trên máy đã thêm.");
+            App.say("These songs are only on the device that added them.");
             return;
         }
         Song cur = song();
         if (cur != null && isFrom(from.to) && ids.contains(cur.id) && (start == null || start.id.equals(cur.id))) {
-            // Đang nghe dở đúng danh sách này: nghe tiếp đúng chỗ, và lấy lại những bài hàng chờ đang thiếu.
+            // This very list is already on: carry on from the same spot, and bring back songs missing from the queue.
             if (!playing() && !Queue.ids(player).containsAll(ids)) {
                 Queue.base = ids;
                 arrange(shuffle ? startWith(cur.id, ids) : ids);
@@ -228,7 +228,7 @@ public final class Music {
         SongDao.savePlace(from);
     }
 
-    /** Xếp lại hàng chờ quanh bài đang phát mà không làm ngắt nhạc. */
+    /** Rebuilds the queue around the current song without interrupting it. */
     private static void arrange(List<String> order) {
         Song cur = song();
         if (cur == null) return;
@@ -246,7 +246,7 @@ public final class Music {
             player.pause();
             return;
         }
-        // Sau khi lỗi mạng, trình phát phải tải lại file.
+        // After a network error the player has to load the file again.
         if (player.getPlaybackState() == Player.STATE_IDLE) player.prepare();
         player.play();
     }
@@ -269,7 +269,7 @@ public final class Music {
         else go(i < 0 ? player.getMediaItemCount() - 1 : i);
     }
 
-    /** Nhảy tới bài thứ {@code n} trong mục Tiếp theo. */
+    /** Jumps to song number {@code n} under Up next. */
     public static void jump(int n) {
         if (player != null) go(player.getCurrentMediaItemIndex() + 1 + n);
     }
@@ -301,7 +301,7 @@ public final class Music {
         Song cur = song();
         if (cur == null || cur.id.equals(s.id)) return;
         if (!Store.get().canPlay(s)) {
-            App.say("\"" + s.title + "\" mới chỉ có trên máy đã thêm bài này.");
+            App.say("\"" + s.title + "\" is only on the device that added it.");
             return;
         }
         int old = Queue.ids(player).indexOf(s.id);
@@ -313,10 +313,10 @@ public final class Music {
         base.add(base.indexOf(cur.id) + 1, s.id);
         Queue.base = base;
         Queue.remember(player);
-        App.say("Bài này sẽ phát tiếp theo.");
+        App.say("This song will play next.");
     }
 
-    /** Bỏ một bài khỏi hàng chờ, ví dụ khi file vừa bị xoá. */
+    /** Takes a song out of the queue, for example when its file has just been deleted. */
     public static void drop(Song s) {
         if (player == null) return;
         int i = Queue.ids(player).indexOf(s.id);

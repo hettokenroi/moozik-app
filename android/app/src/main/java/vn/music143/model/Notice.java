@@ -1,12 +1,12 @@
 package vn.music143.model;
 
-/** Một dòng trong trang Thông báo. */
+/** One line on the Notifications page. */
 public class Notice {
     public String kind;
     public String text;
     public String detail;
     public long at;
-    /** Mở trang nào khi bấm vào. */
+    /** The page to open when tapped. */
     public String to;
     public Song song;
 

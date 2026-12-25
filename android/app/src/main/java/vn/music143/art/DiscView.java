@@ -15,10 +15,10 @@ import java.util.List;
 import vn.music143.data.Text;
 import vn.music143.model.Song;
 
-/** Đĩa của cả bài. Đang phát thì đĩa quay, nốt vang lên sẽ sáng, và có thể xoay bằng tay để tua. */
+/** The disc of a whole song. It spins while playing, notes light up as they sound, and it can be turned by hand to seek. */
 public class DiscView extends View {
     public interface Deck {
-        /** Đang ở giây thứ mấy. */
+        /** The current position, in seconds. */
         double now();
 
         boolean playing();
@@ -48,7 +48,7 @@ public class DiscView extends View {
         invalidate();
     }
 
-    /** Nối với trình phát nhạc. Không nối thì đĩa đứng yên, dùng để trang trí. */
+    /** Connects to the player. Without it the disc stays still and is only decoration. */
     public void connect(Deck d) {
         deck = d;
         invalidate();
@@ -102,7 +102,7 @@ public class DiscView extends View {
             case MotionEvent.ACTION_UP:
                 deck.seek(target);
                 performClick();
-                // rơi xuống
+                // fall through
             case MotionEvent.ACTION_CANCEL:
                 grabbed = Float.NaN;
                 invalidate();

@@ -7,7 +7,7 @@
   --muted: #a7aab6;
   --brand: #ffd21f;
   --on-brand: #16171d;
-  /* Chữ và biểu tượng đang bật: vàng trên nền tối, vàng đậm trên nền sáng cho dễ đọc. */
+  /* Text and icons that are switched on: yellow on dark, a deeper yellow on light so they stay readable. */
   --accent: #ffd21f;
   --like: #ff6a52;
   --danger: #ff7a66;
@@ -59,7 +59,7 @@ main:focus, h2:focus { outline: none; }
 .splash img { animation: turn 2.4s linear infinite; }
 @keyframes turn { to { transform: rotate(360deg); } }
 
-/* ---------- Nút ---------- */
+/* ---------- Buttons ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 22px;
   border-radius: 999px; background: var(--brand); color: var(--on-brand); font-size: 1rem; font-weight: 700; text-align: center; transition: transform 0.15s;
@@ -91,7 +91,7 @@ main:focus, h2:focus { outline: none; }
 .avatar { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; object-fit: cover; background: var(--brand); color: var(--on-brand); font: 700 1.1rem/1 'Phudu Variable', sans-serif; }
 .avatar.big { width: 100%; height: auto; aspect-ratio: 1; font-size: 3.6rem; }
 
-/* ---------- Bìa và đĩa ---------- */
+/* ---------- Covers and discs ---------- */
 .cover { width: 100%; aspect-ratio: 1; border-radius: 6px; }
 .cover.blank rect { fill: var(--raised); }
 .cover.blank circle { fill: none; stroke: var(--muted); stroke-width: 3; opacity: 0.5; }
@@ -113,7 +113,7 @@ main:focus, h2:focus { outline: none; }
 .bars i:nth-child(3) { animation-delay: -0.25s; }
 @keyframes bar { from { transform: scaleY(0.25); } }
 
-/* ---------- Khung app: điện thoại ---------- */
+/* ---------- App frame: phones ---------- */
 .app { height: 100dvh; display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
 main { min-width: 0; overflow: hidden auto; overscroll-behavior: contain; container: main / inline-size; }
 .page, .home, .library { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
@@ -134,7 +134,7 @@ main { min-width: 0; overflow: hidden auto; overscroll-behavior: contain; contai
 .mini-line { position: absolute; inset: auto 8px 0; height: 2px; border-radius: 2px; overflow: hidden; background: color-mix(in srgb, currentColor 26%, transparent); }
 .mini-line i { display: block; height: 100%; background: currentColor; }
 
-/* ---------- Trang chủ ---------- */
+/* ---------- Home ---------- */
 .home { gap: 24px; padding: 0 var(--pad) 32px; }
 .home-head { position: sticky; z-index: 3; top: 0; display: flex; align-items: center; gap: 10px; margin: 0 calc(-1 * var(--pad)); padding: calc(10px + env(safe-area-inset-top)) var(--pad) 10px; background: var(--bg); }
 .home-head .chips { flex: 1; min-width: 0; }
@@ -155,7 +155,7 @@ main { min-width: 0; overflow: hidden auto; overscroll-behavior: contain; contai
 .banner-text { position: relative; z-index: 1; display: grid; justify-items: start; gap: 2px; max-width: 58%; }
 .banner h2 { font: 700 1.7rem/1.12 'Phudu Variable', sans-serif; overflow-wrap: anywhere; }
 .banner .btn { margin-top: 12px; white-space: nowrap; }
-/* Đĩa luôn bắt đầu sau phần chữ (58%), nên tên bài dài không bị đè. */
+/* The disc always starts after the text (58%), so long titles are never covered. */
 .banner .disc { position: absolute; width: 230px; top: -22px; left: max(62%, calc(100% - 156px)); }
 
 .shelf { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
@@ -175,7 +175,7 @@ main { min-width: 0; overflow: hidden auto; overscroll-behavior: contain; contai
 .card-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 0.875rem; line-height: 1.4; color: var(--muted); }
 .card .fab { position: absolute; right: 16px; top: calc(100cqw - 48px); box-shadow: 0 6px 14px rgb(0 0 0 / 0.35); }
 
-/* ---------- Bảng bài hát ---------- */
+/* ---------- Song table ---------- */
 .table { container-type: inline-size; margin: 0 -8px; }
 .track { display: flex; align-items: center; gap: 4px; min-height: 58px; padding: 0 2px 0 8px; border-radius: 6px; }
 .track-play { display: flex; align-items: center; gap: 12px; flex: 5 1 0; min-width: 0; padding: 6px 0; }
@@ -203,7 +203,7 @@ svg.col-time { height: 16px; }
 @container (min-width: 620px) { .col-plays { display: block; } }
 @container (min-width: 760px) { .table:not(.brief) .col-album { display: block; } }
 
-/* ---------- Tìm kiếm ---------- */
+/* ---------- Search ---------- */
 .searchbar { display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 2px 0 14px; border-radius: 999px; background: var(--raised); box-shadow: inset 0 0 0 1px transparent; }
 .searchbar:focus-within { box-shadow: inset 0 0 0 2px var(--text); }
 .searchbar input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; text-overflow: ellipsis; }
@@ -221,7 +221,7 @@ svg.col-time { height: 16px; }
 .best strong { font: 700 1.8rem/1.15 'Phudu Variable', sans-serif; overflow-wrap: anywhere; }
 .best .fab { position: absolute; right: 20px; bottom: 20px; }
 
-/* ---------- Trang danh sách ---------- */
+/* ---------- List page ---------- */
 .collection > header { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding: calc(56px + env(safe-area-inset-top)) var(--pad) 20px; background: var(--ground, var(--raised)); color: var(--ink, var(--text)); --focus: currentColor; }
 .collection > header .back { position: absolute; left: 6px; top: calc(6px + env(safe-area-inset-top)); }
 .face { width: min(52vw, 220px); margin: 0 auto; border-radius: 8px; box-shadow: 0 8px 28px rgb(0 0 0 / 0.35); }
@@ -241,7 +241,7 @@ svg.col-time { height: 16px; }
 .photo .avatar { width: 96px; font-size: 2.4rem; }
 .photo-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
 
-/* ---------- Thư viện, thông báo ---------- */
+/* ---------- Library, notifications ---------- */
 .library { gap: 10px; }
 .library > header { display: flex; align-items: center; gap: 12px; }
 .library > header .icon { margin-right: -8px; }
@@ -260,7 +260,7 @@ svg.col-time { height: 16px; }
 .notices .grow > .small { display: block; }
 .dot { width: 9px; height: 9px; flex: none; margin-right: 6px; border-radius: 50%; background: var(--like); }
 
-/* ---------- Cài đặt ---------- */
+/* ---------- Settings ---------- */
 .settings { max-width: 720px; }
 .settings-list { border-radius: var(--round); background: var(--raised); overflow: hidden; }
 .settings-list > li + li { border-top: 1px solid var(--line); }
@@ -274,7 +274,7 @@ svg.col-time { height: 16px; }
 [aria-checked='true'] .switch { background: var(--brand); }
 [aria-checked='true'] .switch::after { transform: translateX(20px); }
 
-/* ---------- Trình phát lớn ---------- */
+/* ---------- Full player ---------- */
 .player { min-height: 100%; padding: env(safe-area-inset-top) 20px calc(24px + env(safe-area-inset-bottom)); background: var(--ground); --focus: currentColor; --like: currentColor; --accent: currentColor; --muted: currentColor; --raised: color-mix(in srgb, currentColor 12%, transparent); transition: background 0.4s; }
 .player > header { display: flex; align-items: center; gap: 8px; margin: 0 -10px; padding: 8px 0; text-align: center; font-size: 0.875rem; }
 .player > header span { display: block; }
@@ -305,7 +305,7 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border: 0; bo
 .queue-play { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding: 7px 8px; }
 .artist-card { display: flex; align-items: center; gap: 14px; padding: 12px; border-radius: var(--round); background: var(--raised); }
 
-/* ---------- Đăng nhập ---------- */
+/* ---------- Sign in ---------- */
 .auth { height: 100dvh; padding: 0; display: grid; grid-template-rows: auto 1fr; grid-template-columns: minmax(0, 1fr); }
 .auth-art { display: flex; align-items: center; gap: 14px; padding: calc(20px + env(safe-area-inset-top)) 20px 18px; background: var(--brand); color: var(--on-brand); }
 .auth-art img { width: 56px; height: 56px; }
@@ -324,7 +324,7 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border: 0; bo
 .field .hint { color: var(--muted); }
 .field p { font-size: 0.875rem; }
 
-/* ---------- Hộp thoại, lời nhắn ---------- */
+/* ---------- Dialogs, messages ---------- */
 .dialog { width: 100%; max-width: 100%; max-height: 86dvh; margin: auto 0 0; padding: 0; border: 0; border-radius: 18px 18px 0 0; background: var(--raised); color: var(--text); overflow: auto; overscroll-behavior: contain; }
 .dialog::backdrop { background: rgb(0 0 0 / 0.62); }
 .dialog[open] { animation: rise 0.2s ease-out; }
@@ -351,12 +351,12 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border: 0; bo
   .track:hover .track-no > span { visibility: hidden; }
   .track:hover .track-no svg { display: block; position: absolute; }
   .card .fab, .tiles .fab, .best .fab { opacity: 0; }
-  :is(.card, .tiles li, .best):is(:hover, :focus-within) .fab, .fab[aria-label^='Tạm dừng'] { opacity: 1; }
+  :is(.card, .tiles li, .best):is(:hover, :focus-within) .fab, .fab[aria-label^='Pause'] { opacity: 1; }
   .fab:hover, .play:hover { transform: scale(1.04); }
 }
 @media (hover: none) { .card .fab, .tiles .fab { display: none; } }
 
-/* ---------- Khung app: màn hình rộng ---------- */
+/* ---------- App frame: wide screens ---------- */
 @media (min-width: 560px) {
   .dialog { width: 440px; margin: auto; border-radius: 14px; }
 }

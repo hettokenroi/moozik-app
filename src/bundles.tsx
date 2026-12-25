@@ -1,7 +1,7 @@
-// Album, playlist, nghệ sĩ, thể loại, bài đã thích... đều là "một nhóm bài có trang riêng".
-// Trang chủ, thư viện, tìm kiếm và trang chi tiết cùng dùng chung cách mô tả này.
+// Albums, playlists, artists, genres, liked songs... are all "a group of songs with its own page".
+// Home, the library, search and the detail page all share this description.
 import type { ReactNode } from 'react';
-import { aboutArtist, albums, catalog, genreName, genres, slug } from './catalog';
+import { aboutArtist, albums, catalog, genreName, genres, many, slug } from './catalog';
 import { Cover, PlaylistCover, SignCover } from './components/Cover';
 import { allSongs, findSong, pickSongs, type State } from './store';
 import type { Place, Song } from './types';
@@ -11,16 +11,16 @@ export interface Bundle {
   kind: string;
   name: string;
   songs: Song[];
-  /** Dòng phụ dưới tên. */
+  /** The line under the name. */
   sub: string;
-  /** Bài lấy màu nền cho trang. */
+  /** The song whose colours fill the page background. */
   face?: Song;
   colors?: [string, string];
   art: ReactNode;
   round?: boolean;
 }
 
-export const count = (n: number) => `${n} bài`;
+export const count = (n: number) => many(n, 'song');
 export const place = (b: Bundle): Place => ({ kind: b.kind, name: b.name, to: b.to });
 
 const LIKES: [string, string] = ['#ffd21f', '#16171d'];
@@ -35,34 +35,34 @@ export function bundle(to: string, s: State): Bundle | null {
       const songs = catalog.filter((x) => x.album === id);
       const names = new Set(songs.map((x) => x.artist));
       const face = findSong(al.cover)!;
-      return { to, kind: 'Album', name: al.name, songs, sub: names.size === 1 ? songs[0].artist : 'Nhiều nghệ sĩ', face, art: <Cover song={face} /> };
+      return { to, kind: 'Album', name: al.name, songs, sub: names.size === 1 ? songs[0].artist : 'Various artists', face, art: <Cover song={face} /> };
     }
     case 'playlist': {
       const p = s.data.playlists.find((x) => x.id === id);
       if (!p) return null;
       const songs = pickSongs(p.songs);
-      return { to, kind: 'Playlist', name: p.name, songs, sub: songs.length ? count(songs.length) : 'Chưa có bài nào', face: songs[0], art: <PlaylistCover songs={songs} /> };
+      return { to, kind: 'Playlist', name: p.name, songs, sub: songs.length ? count(songs.length) : 'No songs yet', face: songs[0], art: <PlaylistCover songs={songs} /> };
     }
-    case 'nghe-si': {
+    case 'artist': {
       const all = allSongs(s).filter((x) => slug(x.artist) === id);
       if (!all.length) return null;
       const [face] = all;
       const name = face.artist;
-      // Bài nhiều người nghe đứng trước, và nút phát cũng phát theo đúng thứ tự này.
+      // The most played songs come first, and the play button follows the same order.
       const songs = [...all].sort((x, y) => (s.stats.plays[y.id] ?? 0) - (s.stats.plays[x.id] ?? 0));
-      return { to, kind: 'Nghệ sĩ', name, songs, sub: aboutArtist(name) || count(songs.length), face, art: <Cover song={face} />, round: true };
+      return { to, kind: 'Artist', name, songs, sub: aboutArtist(name) || count(songs.length), face, art: <Cover song={face} />, round: true };
     }
-    case 'the-loai': {
+    case 'genre': {
       const songs = allSongs(s).filter((x) => x.genre === id);
       if (!songs.length) return null;
-      return { to, kind: 'Thể loại', name: genreName(id), songs, sub: count(songs.length), face: songs[1] ?? songs[0], art: <PlaylistCover songs={songs} /> };
+      return { to, kind: 'Genre', name: genreName(id), songs, sub: count(songs.length), face: songs[1] ?? songs[0], art: <PlaylistCover songs={songs} /> };
     }
-    case 'yeu-thich': {
+    case 'liked': {
       const songs = pickSongs(s.data.likes);
-      return { to, kind: 'Playlist', name: 'Bài đã thích', songs, sub: count(songs.length), colors: LIKES, art: <SignCover sign="heart" colors={LIKES} /> };
+      return { to, kind: 'Playlist', name: 'Liked songs', songs, sub: count(songs.length), colors: LIKES, art: <SignCover sign="heart" colors={LIKES} /> };
     }
-    case 'nhac-cua-toi':
-      return { to, kind: 'Playlist', name: 'Nhạc của tôi', songs: s.mine, sub: s.mine.length ? count(s.mine.length) : 'Thêm nhạc từ máy', colors: MINE, art: <SignCover sign="up" colors={MINE} /> };
+    case 'my-music':
+      return { to, kind: 'Playlist', name: 'My music', songs: s.mine, sub: s.mine.length ? count(s.mine.length) : 'Add your songs', colors: MINE, art: <SignCover sign="up" colors={MINE} /> };
     default:
       return null;
   }
@@ -71,6 +71,6 @@ export function bundle(to: string, s: State): Bundle | null {
 export const bundles = (paths: string[], s: State) => paths.map((p) => bundle(p, s)).filter((b): b is Bundle => !!b);
 
 export const albumPaths = () => [...albums].sort((a, b) => b.added - a.added).map((a) => `/album/${a.id}`);
-export const artistPaths = (s: State) => [...new Set([...catalog, ...s.shared].map((x) => `/nghe-si/${slug(x.artist)}`))];
-export const genrePaths = (s: State) => genres.filter((g) => allSongs(s).some((x) => x.genre === g.id)).map((g) => `/the-loai/${g.id}`);
-export const savedPaths = (s: State) => s.data.saved.map((k) => k.replace(/^album:/, '/album/').replace(/^artist:/, '/nghe-si/'));
+export const artistPaths = (s: State) => [...new Set([...catalog, ...s.shared].map((x) => `/artist/${slug(x.artist)}`))];
+export const genrePaths = (s: State) => genres.filter((g) => allSongs(s).some((x) => x.genre === g.id)).map((g) => `/genre/${g.id}`);
+export const savedPaths = (s: State) => s.data.saved.map((k) => k.replace(/^album:/, '/album/').replace(/^artist:/, '/artist/'));

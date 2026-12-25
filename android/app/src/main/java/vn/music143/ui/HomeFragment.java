@@ -14,7 +14,6 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.regex.Pattern;
 
 import vn.music143.R;
 import vn.music143.data.Catalog;
@@ -29,12 +28,11 @@ import vn.music143.model.Song;
 import vn.music143.model.SongGroup;
 import vn.music143.player.Music;
 
-/** Trang chủ: tấm lớn vuốt ngang, bảng xếp hạng bài được thích, album và các gợi ý. */
+/** Home: big panels to swipe through, the most liked songs, albums and suggestions. */
 public class HomeFragment extends Page<FragmentHomeBinding> {
-    private static final Pattern SURNAME = Pattern.compile("(?iu)Nguyễn|Trần|Lê|Phạm|Hoàng|Huỳnh|Phan|Vũ|Võ|Đặng|Bùi|Đỗ|Hồ|Ngô|Dương|Lý|Đinh|Trương|Đoàn");
-    private static final List<String> STARTERS = Arrays.asList("jingle-bells", "xa-lo-nua-dem", "canon", "mua-dau-hem", "cup-dien");
+    private static final List<String> STARTERS = Arrays.asList("jingle-bells", "midnight-highway", "canon", "rain-in-the-alley", "blackout");
 
-    /** Một tấm lớn đầu trang. */
+    /** One big panel at the top. */
     private static class Slide {
         String key;
         Song song;
@@ -63,7 +61,7 @@ public class HomeFragment extends Page<FragmentHomeBinding> {
         v.play.setOnClickListener(x -> s.play.run());
         v.tile.setOnClickListener(x -> s.open.run());
     });
-    private final SongAdapter loved = new SongAdapter(true, s -> Store.get().likes(s) > 0 ? Store.get().likes(s) + " lượt thích, " + s.artist : s.artist);
+    private final SongAdapter loved = new SongAdapter(true, s -> Store.get().likes(s) > 0 ? Text.many(Store.get().likes(s), "like") + ", " + s.artist : s.artist);
     private Shelf albums;
     private Shelf mostPlayed;
     private Shelf recent;
@@ -78,8 +76,8 @@ public class HomeFragment extends Page<FragmentHomeBinding> {
     @Override
     protected void setup() {
         Ui.padTop(ui.getRoot());
-        ui.bell.setOnClickListener(v -> main().open("/thong-bao"));
-        // Chữ to hơn thì tấm lớn cao thêm, để không mất nút phát.
+        ui.bell.setOnClickListener(v -> main().open("/notifications"));
+        // Larger text makes the panel taller, so the play button is never cut off.
         ui.banner.getLayoutParams().height = Math.round(Ui.dp(requireContext(), 212) * Math.max(1, getResources().getConfiguration().fontScale));
         ui.banner.setAdapter(banner);
         ui.banner.registerOnPageChangeCallback(new ViewPager2.OnPageChangeCallback() {
@@ -89,7 +87,7 @@ public class HomeFragment extends Page<FragmentHomeBinding> {
             }
         });
         ui.loved.setAdapter(loved);
-        loved.from = home("Được yêu thích");
+        loved.from = home("Most liked");
         albums = new Shelf(ui.shelves);
         mostPlayed = new Shelf(ui.shelves);
         recent = new Shelf(ui.shelves);
@@ -98,16 +96,16 @@ public class HomeFragment extends Page<FragmentHomeBinding> {
     }
 
     private static Place home(String name) {
-        return new Place("Trang chủ", name, "/#" + name);
+        return new Place("Home", name, "/#" + name);
     }
 
     @Override
     protected void render() {
         Store s = Store.get();
-        ui.greeting.setText(greeting() + ", " + callName(s.name));
+        ui.greeting.setText(greeting() + ", " + together(s.name));
         int unread = s.unread();
         Ui.show(ui.badge, unread > 0);
-        ui.bell.setContentDescription(unread > 0 ? "Thông báo, " + unread + " mục mới" : "Thông báo");
+        ui.bell.setContentDescription(unread > 0 ? "Notifications, " + unread + " new" : "Notifications");
 
         banner.submit(slides(s));
         dots();
@@ -117,19 +115,19 @@ public class HomeFragment extends Page<FragmentHomeBinding> {
         List<Song> top = new ArrayList<>();
         for (Song x : pool) if (s.likes(x) > 0) top.add(x);
         Collections.sort(top, (a, b) -> s.likes(a) != s.likes(b) ? Long.compare(s.likes(b), s.likes(a)) : Long.compare(s.plays(b), s.plays(a)));
-        ui.lovedTitle.setText(top.size() >= 3 ? "Được yêu thích nhất" : "Nghe thử");
+        ui.lovedTitle.setText(top.size() >= 3 ? "Most liked" : "Try these");
         for (Song x : s.pick(STARTERS)) if (!top.contains(x)) top.add(x);
         loved.submit(new ArrayList<>(top.subList(0, Math.min(5, top.size()))));
 
-        albums.groups("Album cho bạn", Groups.of(Groups.albums()));
+        albums.groups("Albums for you", Groups.of(Groups.albums()));
         List<Song> most = new ArrayList<>();
         for (Song x : s.allSongs()) if (mine(s, x) > 1) most.add(x);
         Collections.sort(most, (a, b) -> Long.compare(mine(s, b), mine(s, a)));
-        mostPlayed.songs("Bạn nghe nhiều nhất", most.size() > 2 ? most.subList(0, Math.min(10, most.size())) : Collections.emptyList(), x -> mine(s, x) + " lượt nghe", home("Nghe nhiều nhất"));
+        mostPlayed.songs("Your most played", most.size() > 2 ? most.subList(0, Math.min(10, most.size())) : Collections.emptyList(), x -> Text.many(mine(s, x), "play"), home("Most played"));
         List<Song> last = s.pick(s.recent);
-        recent.songs("Mới nghe gần đây", last.size() > 2 ? last.subList(0, Math.min(10, last.size())) : Collections.emptyList(), x -> x.artist, home("Mới nghe gần đây"));
-        artists.groups("Nghệ sĩ", Groups.of(Groups.artists(false)));
-        genres.groups("Nghe theo thể loại", Groups.of(Groups.genres()));
+        recent.songs("Recently played", last.size() > 2 ? last.subList(0, Math.min(10, last.size())) : Collections.emptyList(), x -> x.artist, home("Recently played"));
+        artists.groups("Artists", Groups.of(Groups.artists(false)));
+        genres.groups("Browse by genre", Groups.of(Groups.genres()));
     }
 
     private static long mine(Store s, Song x) {
@@ -137,7 +135,7 @@ public class HomeFragment extends Page<FragmentHomeBinding> {
         return n == null ? 0 : n;
     }
 
-    /** Tấm đầu là bài đang nghe dở, sau đó là các album mới. */
+    /** The first panel is the last song played, followed by the new albums. */
     private List<Slide> slides(Store s) {
         List<Slide> list = new ArrayList<>();
         Last last = s.last;
@@ -149,15 +147,15 @@ public class HomeFragment extends Page<FragmentHomeBinding> {
             Place from = live ? Music.from() : last.from;
             x.key = "now";
             x.song = song;
-            x.lead = from == null || from.to.startsWith("/#") ? "Bài đang nghe" : "Từ " + from.kind.toLowerCase(Locale.ROOT) + " " + from.name;
+            x.lead = from == null || from.to.startsWith("/#") ? "Now playing" : "From " + from.kind.toLowerCase(Locale.ROOT) + " " + from.name;
             x.title = song.title;
             x.sub = song.artist;
-            x.label = Music.playing() ? "Tạm dừng" : at > 1 ? "Nghe tiếp từ " + Text.clock(at) : "Nghe bài này";
+            x.label = Music.playing() ? "Pause" : at > 1 ? "Resume from " + Text.clock(at) : "Play this song";
             x.play = () -> {
                 if (Music.song() != null) Music.toggle();
-                else Music.play(s.allSongs(), song, home("Tất cả bài hát"));
+                else Music.play(s.allSongs(), song, home("All songs"));
             };
-            x.open = song.album == null ? () -> main().open("/nghe-si/" + Text.slug(song.artist)) : () -> main().open("/album/" + song.album);
+            x.open = song.album == null ? () -> main().open("/artist/" + Text.slug(song.artist)) : () -> main().open("/album/" + song.album);
             list.add(x);
         }
         for (SongGroup g : Groups.of(Groups.albums())) {
@@ -167,7 +165,7 @@ public class HomeFragment extends Page<FragmentHomeBinding> {
             x.lead = "Album";
             x.title = g.name;
             x.sub = Groups.count(g.songs.size()) + ", " + g.sub;
-            x.label = Music.isFrom(g.to) && Music.playing() ? "Tạm dừng" : "Nghe album";
+            x.label = Music.isFrom(g.to) && Music.playing() ? "Pause" : "Play album";
             x.play = () -> Music.play(g.songs, null, g.place());
             x.open = () -> main().open(g.to);
             list.add(x);
@@ -188,15 +186,13 @@ public class HomeFragment extends Page<FragmentHomeBinding> {
         for (int i = 0; i < n; i++) ui.dots.getChildAt(i).setSelected(i == ui.banner.getCurrentItem());
     }
 
-    private static String greeting() {
-        int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        return h < 4 ? "Khuya rồi" : h < 11 ? "Chào buổi sáng" : h < 14 ? "Chào buổi trưa" : h < 18 ? "Chào buổi chiều" : "Chào buổi tối";
+    /** Keeps a short name on one line. */
+    private static String together(String name) {
+        return name.length() > 20 ? name : name.replace(' ', '\u00a0');
     }
 
-    /** "Nguyễn Văn An" và "An Nguyễn" đều gọi là "An". */
-    private static String callName(String name) {
-        String[] words = name.trim().split("\\s+");
-        String end = words[words.length - 1];
-        return SURNAME.matcher(end).matches() ? words[0] : end;
+    private static String greeting() {
+        int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        return h < 4 ? "Up late" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
     }
 }

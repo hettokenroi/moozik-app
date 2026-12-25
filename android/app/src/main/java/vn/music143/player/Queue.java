@@ -14,13 +14,13 @@ import vn.music143.dao.SongDao;
 import vn.music143.model.Place;
 import vn.music143.model.Song;
 
-/** Danh sách đang phát. Dịch vụ phát nhạc và giao diện cùng dùng, vì chạy chung một tiến trình. */
+/** The list being played. Shared by the playback service and the screens, as they run in the same process. */
 final class Queue {
     private Queue() {}
 
-    /** Thứ tự gốc, để trở lại khi tắt phát ngẫu nhiên. */
+    /** The original order, to go back to when shuffle is turned off. */
     static List<String> base = Collections.emptyList();
-    /** Album, playlist... mà danh sách này được phát từ đó. */
+    /** The album, playlist... this list is being played from. */
     static Place from;
 
     static MediaItem item(Song s) {
@@ -38,7 +38,7 @@ final class Queue {
         return list;
     }
 
-    /** Lưu chỗ đang nghe để máy khác, hoặc lần mở sau, nghe tiếp được. */
+    /** Saves the position so another device, or the next visit, can carry on. */
     static void remember(Player p) {
         MediaItem item = p.getCurrentMediaItem();
         if (item != null) SongDao.saveLast(item.mediaId, p.getCurrentPosition() / 1000, base, from);

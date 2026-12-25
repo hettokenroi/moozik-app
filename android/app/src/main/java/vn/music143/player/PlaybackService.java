@@ -38,10 +38,10 @@ import vn.music143.data.Store;
 import vn.music143.model.Song;
 import vn.music143.ui.MainActivity;
 
-/** Phát nhạc ở chế độ nền: khoá màn hình hay mở app khác nhạc vẫn chạy, và có nút điều khiển trong thanh thông báo. */
+/** Plays music in the background: it goes on with the screen locked or another app open, with controls in the notification. */
 @OptIn(markerClass = UnstableApi.class)
 public class PlaybackService extends MediaSessionService {
-    /** Nghe đủ 10 giây mới tính là một lượt. */
+    /** A play only counts after 10 seconds of listening. */
     private static final int COUNT_AFTER = 10;
 
     private final Handler clock = new Handler(Looper.getMainLooper());
@@ -81,7 +81,7 @@ public class PlaybackService extends MediaSessionService {
                     @NonNull
                     @Override
                     public ListenableFuture<List<MediaItem>> onAddMediaItems(@NonNull MediaSession s, @NonNull MediaSession.ControllerInfo c, @NonNull List<MediaItem> items) {
-                        // Giao diện chỉ gửi sang mã bài. Địa chỉ file được điền lại ở đây.
+                        // The screens only send the song id. The file address is filled in here.
                         List<MediaItem> list = new ArrayList<>();
                         for (MediaItem x : items) {
                             Song song = Store.get().find(x.mediaId);
@@ -107,7 +107,7 @@ public class PlaybackService extends MediaSessionService {
 
     @Override
     public void onTaskRemoved(@Nullable Intent root) {
-        // Vuốt tắt app khi đang tạm dừng thì tắt hẳn. Đang phát thì nhạc vẫn chạy.
+        // Swiping the app away while paused closes it for good. While playing, the music goes on.
         if (!player.getPlayWhenReady() || player.getMediaItemCount() == 0) stopSelf();
         else Queue.remember(player);
     }
@@ -145,14 +145,14 @@ public class PlaybackService extends MediaSessionService {
         @Override
         public void onPlaybackStateChanged(int state) {
             if (state != Player.STATE_ENDED || player.getMediaItemCount() == 0) return;
-            // Hết danh sách: về lại bài đầu và dừng, để lần bấm phát sau nghe lại cả danh sách.
+            // End of the list: go back to the first song and stop, so the next press plays the whole list again.
             player.pause();
             player.seekTo(0, 0);
             Queue.remember(player);
         }
     }
 
-    /** Vẽ bìa cho thanh thông báo và màn hình khoá. */
+    /** Draws the cover for the notification and the lock screen. */
     private static class Covers implements BitmapLoader {
         @Override
         public boolean supportsMimeType(@NonNull String type) {
@@ -169,7 +169,7 @@ public class PlaybackService extends MediaSessionService {
         @Override
         public ListenableFuture<Bitmap> loadBitmap(@NonNull Uri uri) {
             Song s = Store.get().find(uri.getSchemeSpecificPart());
-            return s == null ? Futures.immediateFailedFuture(new IllegalArgumentException("Không có bài " + uri)) : Futures.immediateFuture(Art.cover(s, 512));
+            return s == null ? Futures.immediateFailedFuture(new IllegalArgumentException("No song at " + uri)) : Futures.immediateFuture(Art.cover(s, 512));
         }
     }
 }

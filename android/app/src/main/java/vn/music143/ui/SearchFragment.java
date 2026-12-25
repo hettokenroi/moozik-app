@@ -25,7 +25,7 @@ import vn.music143.model.Place;
 import vn.music143.model.Song;
 import vn.music143.model.SongGroup;
 
-/** Tìm bài, nghệ sĩ, album, playlist. Chưa gõ gì thì hiện các ô thể loại. */
+/** Finds songs, artists, albums and playlists. Shows the genre tiles while nothing is typed. */
 public class SearchFragment extends Page<FragmentSearchBinding> {
     private final Rows<SongGroup, ItemGenreBinding> genres = new Rows<>(g -> g.to, ItemGenreBinding::inflate, (v, g, i) -> {
         int[] c = g.face.colors;
@@ -75,7 +75,7 @@ public class SearchFragment extends Page<FragmentSearchBinding> {
         });
     }
 
-    /** Khớp khi có đủ mọi chữ đã gõ, không cần dấu và không cần đúng thứ tự. */
+    /** Matches when every typed word is found, whatever the accents or the order. */
     private static boolean hit(List<String> words, String text) {
         String t = Text.fold(text);
         for (String w : words) if (!t.contains(w)) return false;
@@ -104,23 +104,23 @@ public class SearchFragment extends Page<FragmentSearchBinding> {
         List<String> words = Arrays.asList(Text.fold(text).split("\\s+"));
         List<Song> found = new ArrayList<>();
         for (Song s : Store.get().allSongs()) if (hit(words, s.title + " " + s.artist + " " + Catalog.genreName(s.genre))) found.add(s);
-        // Bài có tên khớp đứng trước bài chỉ khớp nghệ sĩ hoặc thể loại.
+        // Songs whose title matches come before those matching only by artist or genre.
         Collections.sort(found, (a, b) -> Boolean.compare(hit(words, b.title), hit(words, a.title)));
-        songs.from = new Place("Tìm kiếm", "\"" + text + "\"", "/tim");
+        songs.from = new Place("Search", "\"" + text + "\"", "/search");
         songs.submit(found);
         Ui.show(ui.songsTitle, !found.isEmpty());
 
         List<SongGroup> a = find(words, Groups.artists(true));
         List<SongGroup> b = find(words, Groups.albums());
         List<String> paths = Groups.genres();
-        paths.add("/yeu-thich");
-        paths.add("/nhac-cua-toi");
+        paths.add("/liked");
+        paths.add("/my-music");
         paths.addAll(Groups.playlists());
         List<SongGroup> c = find(words, paths);
-        artists.groups("Nghệ sĩ", a);
-        albums.groups("Album", b);
-        lists.groups("Playlist và thể loại", c);
+        artists.groups("Artists", a);
+        albums.groups("Albums", b);
+        lists.groups("Playlists and genres", c);
         Ui.show(ui.none, found.isEmpty() && a.isEmpty() && b.isEmpty() && c.isEmpty());
-        ui.none.setText("Không có gì khớp với \"" + text + "\". Thử gõ ít chữ hơn, không cần dấu.");
+        ui.none.setText("Nothing matches \"" + text + "\". Try fewer letters. Accents don't matter.");
     }
 }

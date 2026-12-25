@@ -10,7 +10,7 @@ import vn.music143.databinding.FragmentPlaylistsBinding;
 import vn.music143.databinding.ItemNoticeBinding;
 import vn.music143.model.Notice;
 
-/** Thông báo: album mới, đăng nhập trên máy lạ, đổi mật khẩu. */
+/** Notifications: new albums, sign-ins on unknown devices, password changes. */
 public class NoticeFragment extends Page<FragmentPlaylistsBinding> {
     private long seen;
     private final Rows<Notice, ItemNoticeBinding> rows = new Rows<>(n -> n.text + n.at, ItemNoticeBinding::inflate, (v, n, i) -> {
@@ -32,11 +32,11 @@ public class NoticeFragment extends Page<FragmentPlaylistsBinding> {
     @Override
     protected void setup() {
         Ui.padTop(ui.getRoot());
-        ui.title.setText(R.string.thong_bao);
+        ui.title.setText(R.string.notifications);
         Ui.show(ui.create, false);
         ui.list.setAdapter(rows);
         ui.back.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
-        // Giữ dấu chấm của mục mới trong lần xem này, nhưng ghi lại là đã xem.
+        // Keep the dots of new items for this visit, but record them as seen.
         seen = Store.get().seen;
         UserDao.setSeen();
     }

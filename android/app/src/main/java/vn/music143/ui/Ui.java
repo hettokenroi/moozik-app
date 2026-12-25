@@ -35,12 +35,13 @@ import java.util.Locale;
 
 import vn.music143.App;
 import vn.music143.R;
-import vn.music143.dao.FavoriteDao;
 import vn.music143.dao.Fail;
+import vn.music143.dao.FavoriteDao;
 import vn.music143.data.Store;
+import vn.music143.data.Text;
 import vn.music143.model.Song;
 
-/** Các việc nhỏ dùng chung cho nhiều màn hình. */
+/** Small helpers shared by many screens. */
 final class Ui {
     private Ui() {}
 
@@ -65,13 +66,13 @@ final class Ui {
         return (MainActivity) c;
     }
 
-    /** Vẽ tràn cả màn hình, biểu tượng trên thanh trạng thái theo giao diện tối hay sáng của app chứ không theo máy. */
+    /** Draws edge to edge. Status bar icons follow the app's own theme, not the phone's. */
     static void edge(ComponentActivity a) {
         SystemBarStyle bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT, r -> App.dark());
         EdgeToEdge.enable(a, bars, bars);
     }
 
-    /** App vẽ tràn cả màn hình, nên phần trên phải chừa chỗ cho thanh trạng thái. */
+    /** The app draws edge to edge, so the top has to leave room for the status bar. */
     static void padTop(View v) {
         int top = v.getPaddingTop();
         ViewCompat.setOnApplyWindowInsetsListener(v, (x, all) -> {
@@ -97,16 +98,16 @@ final class Ui {
         });
     }
 
-    /** Nút trái tim: đỏ khi đã thích. */
+    /** The heart button: red once the song is liked. */
     static void like(ImageView b, Song s, @Nullable Integer ink) {
         boolean on = Store.get().likes.contains(s.id);
         b.setImageResource(on ? R.drawable.ic_heart_full : R.drawable.ic_heart);
         tint(b, ink != null ? ink : color(b.getContext(), on ? R.color.like : R.color.muted));
-        b.setContentDescription((on ? "Bỏ thích " : "Thích ") + s.title);
+        b.setContentDescription((on ? "Unlike " : "Like ") + s.title);
         b.setOnClickListener(v -> FavoriteDao.toggle(s));
     }
 
-    /** Ảnh đại diện tròn. Chưa có ảnh thì hiện chữ cái đầu của tên. */
+    /** The round profile photo. Without one, it shows the first letter of the name. */
     static void avatar(ImageView v, String name, @Nullable String photo) {
         Bitmap b = null;
         if (photo != null && photo.contains(",")) {
@@ -131,28 +132,28 @@ final class Ui {
 
     static String ago(long at) {
         long min = Math.max(0, (System.currentTimeMillis() - at) / 60000);
-        if (min < 1) return "Vừa xong";
-        if (min < 60) return min + " phút trước";
-        if (min < 1440) return min / 60 + " giờ trước";
-        if (min < 2880) return "Hôm qua";
-        if (min < 1440 * 30) return min / 1440 + " ngày trước";
-        return new SimpleDateFormat("d/M/yyyy", Locale.ROOT).format(new Date(at));
+        if (min < 1) return "Just now";
+        if (min < 60) return Text.many(min, "minute") + " ago";
+        if (min < 1440) return Text.many(min / 60, "hour") + " ago";
+        if (min < 2880) return "Yesterday";
+        if (min < 1440 * 30) return Text.many(min / 1440, "day") + " ago";
+        return new SimpleDateFormat("MMM d, yyyy", Locale.ENGLISH).format(new Date(at));
     }
 
     static String length(List<Song> songs) {
         double sum = 0;
         for (Song s : songs) sum += s.duration;
         long min = Math.round(sum / 60);
-        return min < 1 ? "dưới 1 phút" : min < 60 ? min + " phút" : min / 60 + " giờ " + min % 60 + " phút";
+        return min < 1 ? "under 1 min" : min < 60 ? min + " min" : min / 60 + " hr " + min % 60 + " min";
     }
 
-    /* ---------- Ô nhập ---------- */
+    /* ---------- Fields ---------- */
 
     static String text(TextInputLayout box) {
         return box.getEditText().getText().toString();
     }
 
-    /** Lỗi của ô nào hiện dưới ô đó. Lỗi chung thì hiện ở dòng riêng. */
+    /** Each error shows under its own field. General errors show on a line of their own. */
     static void fail(@Nullable Fail f, TextView common, Object... boxes) {
         boolean shown = f == null;
         for (int i = 0; i < boxes.length; i += 2) {

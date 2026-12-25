@@ -5,14 +5,14 @@ service firebase.storage {
       return request.resource.size < 25 * 1024 * 1024 && request.resource.contentType.matches('audio/.*');
     }
 
-    // Nhạc riêng: chỉ chủ nghe được. Bài phải được khai báo trước trong hồ sơ, tối đa 100 bài mỗi người.
+    // Private music: only the owner can listen. A song must first be listed in the profile, 100 per person at most.
     match /music/{uid}/{id} {
       allow get, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid && song()
         && id in firestore.get(/databases/(default)/documents/users/$(uid)).data.uploads;
     }
 
-    // Kho chung: ai đăng nhập cũng nghe được, chỉ người quản lý đưa lên.
+    // Shared library: anyone signed in can listen, only managers can upload.
     match /library/{id} {
       allow get: if request.auth != null;
       allow create, update: if request.auth != null && song()

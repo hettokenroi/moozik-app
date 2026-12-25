@@ -1,5 +1,5 @@
-// Lưu app và các bài đã nghe để mở lại khi mất mạng.
-const CACHE = 'music143-v2';
+// Saves the app and the songs already played, so they open again without a connection.
+const CACHE = 'music143-v3';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.add('./')).then(() => self.skipWaiting()));
@@ -52,7 +52,7 @@ async function page(req) {
   }
 }
 
-// Lần mở đầu tiên, JS, CSS và font tải xong trước khi file này chạy, nên trang gửi danh sách sang để lưu.
+// On the very first visit the JS, CSS and fonts finish loading before this file runs, so the page sends the list over to be saved.
 self.addEventListener('message', (e) => {
   if (Array.isArray(e.data)) e.waitUntil(Promise.all(e.data.map((url) => fromCacheFirst(url).catch(() => {}))));
 });

@@ -17,7 +17,7 @@ export const Cover = memo(function Cover({ song, className = '' }: { song: Song;
   );
 });
 
-/** Bìa của hai danh sách cố định: bài đã thích và nhạc tự thêm. */
+/** The covers of the two fixed lists: liked songs and the person's own music. */
 export function SignCover({ sign, colors: [ground, ink] }: { sign: 'heart' | 'up'; colors: [string, string] }) {
   return (
     <svg className="cover" viewBox="0 0 100 100" aria-hidden="true">
@@ -42,7 +42,7 @@ export function PlaylistCover({ songs }: { songs: Song[] }) {
   return <span className="cover mosaic">{songs.slice(0, 4).map((s) => <Cover key={s.id} song={s} />)}</span>;
 }
 
-/** Đĩa của cả bài. Đang phát thì nốt vang lên sẽ sáng, và có thể xoay bằng tay để tua. */
+/** The disc of a whole song. Notes light up as they sound, and the disc can be turned by hand to seek. */
 export function Disc({ song, live = false }: { song: Song; live?: boolean }) {
   const lines = useMemo(() => marks(song, true), [song]);
   const svg = useRef<SVGSVGElement>(null);

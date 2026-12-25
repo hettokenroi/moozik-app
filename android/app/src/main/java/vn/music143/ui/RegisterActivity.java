@@ -25,7 +25,7 @@ public class RegisterActivity extends AuthActivity {
     }
 
     private void register() {
-        // Phím Enter báo hai lần (nhấn và nhả), nên đang gửi thì bỏ qua.
+        // The Enter key reports twice (down and up), so ignore it while sending.
         if (!ui.register.isEnabled()) return;
         busy(true);
         UserDao.register(Ui.text(ui.name), Ui.text(ui.email), Ui.text(ui.password), fail -> {
@@ -36,6 +36,6 @@ public class RegisterActivity extends AuthActivity {
 
     private void busy(boolean on) {
         ui.register.setEnabled(!on);
-        ui.register.setText(on ? "Đang tạo…" : "Tạo tài khoản");
+        ui.register.setText(on ? "Creating…" : "Create account");
     }
 }

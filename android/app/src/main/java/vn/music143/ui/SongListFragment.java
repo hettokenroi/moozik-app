@@ -37,14 +37,14 @@ import vn.music143.model.Song;
 import vn.music143.model.SongGroup;
 import vn.music143.player.Music;
 
-/** Trang của một album, playlist, nghệ sĩ, thể loại, Bài đã thích hoặc Nhạc của tôi. */
+/** The page of an album, a playlist, an artist, a genre, Liked songs or My music. */
 public class SongListFragment extends Page<FragmentListBinding> {
     private static final String TO = "to";
 
     private final ActivityResultLauncher<String[]> pick = registerForActivityResult(new ActivityResultContracts.OpenMultipleDocuments(), this::add);
     private final Rows<SongGroup, ItemListHeaderBinding> head = new Rows<>(g -> g.to, ItemListHeaderBinding::inflate, (v, g, i) -> header(v, g));
     private SongAdapter songs;
-    private final Rows<List<SongGroup>, ViewShelfBinding> more = new Rows<>(List::size, ViewShelfBinding::inflate, (v, list, i) -> new Shelf(v).groups("Album", list));
+    private final Rows<List<SongGroup>, ViewShelfBinding> more = new Rows<>(List::size, ViewShelfBinding::inflate, (v, list, i) -> new Shelf(v).groups("Albums", list));
     private SongGroup group;
     private int top;
 
@@ -82,9 +82,9 @@ public class SongListFragment extends Page<FragmentListBinding> {
 
     @Override
     protected void setup() {
-        songs = new SongAdapter(false, is("nhac-cua-toi") ? null : s -> {
+        songs = new SongAdapter(false, is("my-music") ? null : s -> {
             long n = Store.get().plays(s);
-            return n > 0 && !s.mine ? SongAdapter.state(s) + ", " + n + " lượt nghe" : SongAdapter.state(s);
+            return n > 0 && !s.mine ? SongAdapter.state(s) + ", " + Text.many(n, "play") : SongAdapter.state(s);
         });
         ui.songs.setAdapter(new ConcatAdapter(head, songs, more));
         ui.back.setOnClickListener(v -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
@@ -103,7 +103,7 @@ public class SongListFragment extends Page<FragmentListBinding> {
         });
     }
 
-    /** Cuộn qua tên trang rồi thì tên hiện trên thanh đầu. */
+    /** Once the title has scrolled away, it shows in the top bar. */
     private void bar() {
         LinearLayoutManager m = (LinearLayoutManager) ui.songs.getLayoutManager();
         View first = m.findViewByPosition(0);
@@ -116,9 +116,9 @@ public class SongListFragment extends Page<FragmentListBinding> {
     protected void render() {
         group = Groups.of(to());
         if (group == null) {
-            // Đang tải thì chờ, tải xong mà vẫn không có thì mục này đã bị xoá.
-            group = new SongGroup(to(), "", Store.get().ready() ? "Không có trang này" : "Đang tải…");
-            group.sub = Store.get().ready() ? "Mục bạn mở có thể đã bị xoá." : "";
+            // Wait while loading. If it still isn't there afterwards, it has been deleted.
+            group = new SongGroup(to(), "", Store.get().ready() ? "Page not found" : "Loading…");
+            group.sub = Store.get().ready() ? "What you're looking for may have been deleted." : "";
             group.mosaic = true;
         }
         int ink = Text.on(ground());
@@ -129,7 +129,7 @@ public class SongListFragment extends Page<FragmentListBinding> {
         songs.from = group.place();
         songs.playlist = is("playlist") ? part(2) : null;
         songs.submit(group.songs);
-        if (is("nghe-si")) {
+        if (is("artist")) {
             Set<String> albums = new LinkedHashSet<>();
             for (Song s : group.songs) if (s.album != null) albums.add("/album/" + s.album);
             List<SongGroup> list = Groups.of(albums);
@@ -156,7 +156,7 @@ public class SongListFragment extends Page<FragmentListBinding> {
         boolean playing = Music.playing() && Music.isFrom(g.to);
         Ui.show(v.play, !g.songs.isEmpty());
         v.play.setImageResource(playing ? R.drawable.ic_pause : R.drawable.ic_play);
-        v.play.setContentDescription((playing ? "Tạm dừng " : "Phát ") + g.name);
+        v.play.setContentDescription((playing ? "Pause " : "Play ") + g.name);
         v.play.setOnClickListener(x -> Music.play(g.songs, null, g.place()));
         Ui.show(v.shuffle, g.songs.size() > 1);
         mode(v.shuffle, Music.shuffle(), Ui.color(requireContext(), R.color.text));
@@ -164,7 +164,7 @@ public class SongListFragment extends Page<FragmentListBinding> {
 
         boolean saved = g.key != null && Store.get().saved.contains(g.key);
         Ui.show(v.save, g.key != null);
-        v.save.setText(g.round ? (saved ? "Đang theo dõi" : "Theo dõi") : saved ? "Đã lưu" : "Lưu album");
+        v.save.setText(g.round ? (saved ? "Following" : "Follow") : saved ? "Saved" : "Save album");
         v.save.setOnClickListener(x -> FavoriteDao.toggleSaved(g.key));
 
         boolean playlist = is("playlist") && known;
@@ -172,19 +172,19 @@ public class SongListFragment extends Page<FragmentListBinding> {
         Ui.show(v.delete, playlist);
         v.edit.setOnClickListener(x -> Sheets.renamePlaylist(requireActivity(), part(2), g.name));
         v.delete.setOnClickListener(x -> Sheets.deletePlaylist(requireActivity(), part(2), g.name, () -> getParentFragmentManager().popBackStack()));
-        Ui.show(v.add, is("nhac-cua-toi"));
+        Ui.show(v.add, is("my-music"));
         v.add.setOnClickListener(x -> pick.launch(new String[]{"audio/*"}));
 
         int away = known ? away(g) : 0;
-        String empty = !known ? "" : !g.songs.isEmpty() ? (away > 0 ? Groups.count(away) + " trong danh sách này không còn trong app." : "")
-                : is("yeu-thich") ? "Bấm hình trái tim cạnh một bài để lưu vào đây."
-                : is("playlist") ? "Mở nút ba chấm cạnh một bài rồi chọn \"Thêm vào playlist\"."
-                : "Chọn file MP3, M4A hoặc WAV trên máy, tối đa 25 MB mỗi bài. Đặt tên file kiểu \"Nghệ sĩ - Tên bài\" thì app tự điền giúp.";
+        String empty = !known ? "" : !g.songs.isEmpty() ? (away > 0 ? Groups.count(away) + " in this list " + (away == 1 ? "is" : "are") + " no longer in the app." : "")
+                : is("liked") ? "Tap the heart next to a song to save it here."
+                : is("playlist") ? "Open the three-dot menu next to a song and choose \"Add to playlist\"."
+                : "Choose MP3, M4A or WAV files from this phone, up to 25 MB each. Name a file \"Artist - Title\" and the app fills in the details for you.";
         v.empty.setText(empty);
         Ui.show(v.empty, !empty.isEmpty());
     }
 
-    /** Nút trộn bài và lặp lại: sáng hẳn và có nền khi đang bật. */
+    /** The shuffle and repeat buttons: fully lit, with a background, when switched on. */
     static void mode(ImageButton b, boolean on, int ink) {
         Ui.tint(b, on ? ink : Text.alpha(ink, 0.6));
         b.setBackgroundResource(on ? R.drawable.bg_brand_circle : R.drawable.bg_none);
@@ -193,26 +193,26 @@ public class SongListFragment extends Page<FragmentListBinding> {
     }
 
     private int away(SongGroup g) {
-        if (is("yeu-thich")) return Store.get().likes.size() - g.songs.size();
+        if (is("liked")) return Store.get().likes.size() - g.songs.size();
         for (Playlist p : Store.get().playlists) if (is("playlist") && p.id.equals(part(2))) return p.songs.size() - g.songs.size();
         return 0;
     }
 
     private String facts(SongGroup g) {
         if (g.kind.isEmpty()) return g.sub;
-        String size = g.songs.isEmpty() ? "Chưa có bài nào" : Groups.count(g.songs.size()) + ", " + Ui.length(g.songs);
-        if (is("nhac-cua-toi")) return size + ", còn thêm được " + Math.max(0, SongDao.MAX_SONGS - g.songs.size()) + " bài";
+        String size = g.songs.isEmpty() ? "No songs yet" : Groups.count(g.songs.size()) + ", " + Ui.length(g.songs);
+        if (is("my-music")) return size + ", room for " + Math.max(0, SongDao.MAX_SONGS - g.songs.size()) + " more";
         if (is("album")) return g.sub + ", " + size;
-        if (is("nghe-si") && g.sub.endsWith(".")) return g.sub + " " + size;
+        if (is("artist") && g.sub.endsWith(".")) return g.sub + " " + size;
         return size;
     }
 
     private void add(List<Uri> files) {
         if (files.isEmpty() || Store.user() == null) return;
-        App.say(files.size() > 1 ? "Đang thêm " + files.size() + " bài…" : "Đang thêm bài…");
+        App.say(files.size() > 1 ? "Adding " + files.size() + " songs…" : "Adding the song…");
         SongDao.importFiles(files, (added, failed) -> {
-            String text = added > 0 ? "Đã thêm " + added + " bài. " : "";
-            if (!failed.isEmpty()) text += "Không thêm được: " + TextUtils.join(", ", failed) + ".";
+            String text = added > 0 ? "Added " + Text.many(added, "song") + ". " : "";
+            if (!failed.isEmpty()) text += "Couldn't add: " + TextUtils.join(", ", failed) + ".";
             App.say(text.trim());
         });
     }

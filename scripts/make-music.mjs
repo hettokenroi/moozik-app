@@ -1,5 +1,5 @@
-// Tạo public/audio/*.mp3 và src/data/catalog.json từ songs.mjs.
-// Chạy tất cả: npm run music. Chạy vài bài: npm run music canon cup-dien
+// Builds public/audio/*.mp3 and src/data/catalog.json from songs.mjs.
+// Everything: npm run music. Only some songs: npm run music canon blackout
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -57,7 +57,7 @@ if (isMainThread) {
       const i = todo.shift();
       out[i] = await new Promise((ok, fail) => new Worker(fileURLToPath(import.meta.url), { workerData: i }).once('message', ok).once('error', fail));
       const s = out[i];
-      console.log(`${s.id.padEnd(18)} ${s.duration.toFixed(1)}s  ${s.kb} KB  đỉnh ${s.peak.toFixed(2)}  ${s.notes.length} nốt`);
+      console.log(`${s.id.padEnd(20)} ${s.duration.toFixed(1)}s  ${s.kb} KB  peak ${s.peak.toFixed(2)}  ${s.notes.length} notes`);
     }
   }));
   const file = `${root}src/data/catalog.json`;

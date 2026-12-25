@@ -1,53 +1,53 @@
-# Moozik App cho Android
+# Moozik App for Android
 
-Viết bằng Java, chạy trên Android 7.0 trở lên. Dùng chung tài khoản và dữ liệu với bản web.
+Written in Java, for Android 7.0 and newer. It shares its accounts and data with the web version.
 
-## Chạy thử, không cần tài khoản Firebase
+## Try it without a Firebase account
 
-Cần Android Studio, và Node.js cùng Java 21 như bản web.
+You need Android Studio, plus Node.js and Java 21 as for the web version.
 
-1. Ở thư mục ngoài chạy `npm install`, rồi `npm run emulators`. Để cửa sổ đó mở.
-2. Mở Android Studio, chọn **Open**, chọn thư mục `android` này. Bật một máy ảo.
-3. Trong thư mục `android` chạy:
+1. In the main folder run `npm install`, then `npm run emulators`. Keep that window open.
+2. Open Android Studio, choose **Open** and pick this `android` folder. Start a virtual phone.
+3. In the `android` folder run:
 
 ```
-gradlew installDebug -Pthu
+gradlew installDebug -Pdemo
 ```
 
-Trên Mac và Linux, gõ `./gradlew` thay cho `gradlew`.
+On Mac and Linux, type `./gradlew` instead of `gradlew`.
 
-Bản này chỉ chạy trên máy ảo, vì nó nối vào Firebase giả lập trên máy tính.
+This build only works on a virtual phone, because it connects to the Firebase emulators on your computer.
 
-## Chạy với Firebase của bạn
+## Run it with your own Firebase
 
-1. Tạo project Firebase theo [README ở thư mục ngoài](../README.md).
-2. Vào **Project settings > Your apps**, thêm một **Android app** với tên package `vn.music143`.
-3. Tải `google-services.json`, bỏ vào thư mục `android/app`.
-4. Trong Android Studio bấm **Run**.
+1. Create a Firebase project by following the [main README](../README.md).
+2. In **Project settings > Your apps**, add an **Android app** with the package name `vn.music143`.
+3. Download `google-services.json` and put it in `android/app`.
+4. Press **Run** in Android Studio.
 
-### Muốn có đăng nhập Google
+### To log in with Google
 
-Google chỉ cho đăng nhập khi biết khoá ký của máy build, mỗi máy một khoá.
+Google only allows logins from apps whose signing key it knows, and every computer has its own key.
 
-1. Bật **Google** trong **Firebase > Authentication**.
-2. Chạy `gradlew signingReport`, chép dòng SHA-1.
-3. Vào **Project settings**, chọn app Android, bấm **Add fingerprint** rồi dán vào.
-4. Tải lại `google-services.json`, thay file cũ.
+1. Turn on **Google** in **Firebase > Authentication**.
+2. Run `gradlew signingReport` and copy the SHA-1 line.
+3. In **Project settings**, choose the Android app, press **Add fingerprint** and paste it.
+4. Download `google-services.json` again and replace the old file.
 
-## Hay gặp
+## Common problems
 
-- **Báo thiếu `google-services.json`:** bạn chưa làm bước 3 ở trên, hoặc quên `-Pthu` khi chạy thử.
-- **Windows báo đường dẫn quá dài:** chuyển project tới chỗ ngắn hơn, ví dụ `D:\moozik`.
+- **"File google-services.json is missing":** you skipped step 3 above, or forgot `-Pdemo` when trying the app.
+- **Windows says a path is too long:** move the project somewhere shorter, such as `D:\moozik`.
 
-## Code nằm ở đâu
+## Where the code is
 
-Tất cả nằm trong `app/src/main/java/vn/music143/`.
+Everything is in `app/src/main/java/vn/music143/`.
 
-- `ui/`: từng màn hình
-- `dao/`: ghi dữ liệu lên Firebase
-- `data/`: đọc dữ liệu và kho nhạc mẫu
-- `player/`: phát nhạc, hàng chờ, phát khi tắt màn hình
-- `art/`: vẽ bìa và đĩa từ nốt nhạc
-- `model/`: các kiểu dữ liệu
+- `ui/`: the screens
+- `dao/`: writes data to Firebase
+- `data/`: reads data and holds the list of sample songs
+- `player/`: playback, the queue, playing with the screen off
+- `art/`: draws covers and discs from the notes
+- `model/`: data types
 
-Nhạc mẫu nằm ở `app/src/main/assets/audio`, danh sách ở `assets/catalog.json`.
+The sample songs are in `app/src/main/assets/audio`, and their list is in `assets/catalog.json`.

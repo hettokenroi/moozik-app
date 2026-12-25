@@ -12,7 +12,7 @@ import androidx.core.view.WindowInsetsCompat;
 
 import vn.music143.data.Store;
 
-/** Phần chung của trang đăng nhập và đăng ký. */
+/** What the log in and sign up pages share. */
 abstract class AuthActivity extends AppCompatActivity {
     @Override
     protected void onCreate(@Nullable Bundle saved) {
@@ -27,7 +27,7 @@ abstract class AuthActivity extends AppCompatActivity {
             v.setPadding(in.left, in.top, in.right, in.bottom);
             return all;
         });
-        // Đăng nhập xong, hồ sơ tải về rồi thì vào app.
+        // Once signed in and the profile has loaded, open the app.
         Store.get().live().observe(this, s -> {
             if (s.phase != Store.Phase.IN || isFinishing()) return;
             startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NEW_TASK));

@@ -20,7 +20,7 @@ import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 
 import vn.music143.App;
 
-/** Mở bảng chọn tài khoản Google của máy và lấy mã đăng nhập cho Firebase. */
+/** Opens the phone's Google account picker and gets a sign-in token for Firebase. */
 final class GoogleLogin {
     private GoogleLogin() {}
 
@@ -29,10 +29,10 @@ final class GoogleLogin {
     }
 
     static void ask(Activity a, Token done) {
-        // Mã này chỉ có trong google-services.json sau khi đã bật đăng nhập Google trong Firebase.
+        // This id is only in google-services.json after Google sign-in is turned on in Firebase.
         int id = a.getResources().getIdentifier("default_web_client_id", "string", a.getPackageName());
         if (id == 0) {
-            App.say("App chưa bật đăng nhập bằng Google. Dùng email và mật khẩu nhé.");
+            App.say("Google sign-in is not turned on yet. Use your email and password.");
             return;
         }
         GetSignInWithGoogleOption google = new GetSignInWithGoogleOption.Builder(a.getString(id)).build();
@@ -47,9 +47,9 @@ final class GoogleLogin {
                     @Override
                     public void onError(@NonNull GetCredentialException e) {
                         if (e instanceof GetCredentialCancellationException) return;
-                        Log.e("GoogleLogin", "Không lấy được tài khoản Google", e);
-                        App.say(e instanceof NoCredentialException ? "Máy này chưa có tài khoản Google. Thêm tài khoản trong Cài đặt của máy rồi thử lại."
-                                : "Chưa đăng nhập được bằng Google. Thử lại, hoặc dùng email và mật khẩu.");
+                        Log.e("GoogleLogin", "Couldn't get the Google account", e);
+                        App.say(e instanceof NoCredentialException ? "This phone has no Google account. Add one in the phone's settings and try again."
+                                : "Couldn't sign in with Google. Try again, or use your email and password.");
                     }
                 });
     }

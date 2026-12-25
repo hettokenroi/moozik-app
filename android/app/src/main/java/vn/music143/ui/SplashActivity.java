@@ -11,7 +11,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import vn.music143.data.Store;
 import vn.music143.databinding.ActivitySplashBinding;
 
-/** Màn hình chờ: logo quay trong lúc xem đã đăng nhập chưa. */
+/** The splash screen: the logo spins while the app checks whether someone is signed in. */
 public class SplashActivity extends AppCompatActivity {
     private static final long SHOW = 900;
 

@@ -6,8 +6,8 @@ import { connectFirestoreEmulator, initializeFirestore, persistentLocalCache, pe
 import { connectStorageEmulator, getStorage } from 'firebase/storage';
 import { config } from './config';
 
-/** `npm run local` chạy với Firebase giả lập ngay trên máy, không đụng tới dữ liệu thật. */
-const local = import.meta.env.MODE === 'thu';
+/** `npm run local` uses the Firebase emulators on this computer and never touches real data. */
+const local = import.meta.env.MODE === 'demo';
 
 const app = initializeApp(local ? { apiKey: 'demo', projectId: 'demo-music143', storageBucket: 'demo-music143.appspot.com', authDomain: 'localhost' } : config);
 
@@ -15,9 +15,9 @@ export const auth = initializeAuth(app, {
   persistence: [indexedDBLocalPersistence, browserLocalPersistence],
   popupRedirectResolver: browserPopupRedirectResolver,
 });
-auth.languageCode = 'vi';
+auth.languageCode = 'en';
 
-// Bộ nhớ đệm giúp app mở được khi mất mạng. Thay đổi lúc đó được giữ lại và gửi lên khi có mạng.
+// The local cache lets the app open offline. Changes made then are kept and sent once the connection is back.
 export const db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
 export const storage = getStorage(app);
 

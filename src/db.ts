@@ -1,4 +1,4 @@
-// Nhạc người dùng tự thêm nằm trong IndexedDB vì localStorage quá nhỏ.
+// Music added by the person lives in IndexedDB, because localStorage is far too small.
 import type { Song } from './types';
 
 interface StoredSong extends Song {
@@ -33,6 +33,6 @@ async function run<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRe
 
 export const putSong = (s: StoredSong) => run('readwrite', (st) => st.put(s));
 export const readSong = (id: string) => run<StoredSong | undefined>('readonly', (st) => st.get(id));
-/** Những bài có file nằm sẵn trên máy này. */
+/** The songs whose files are on this device. */
 export const songIds = (owner: string) => run('readonly', (st) => st.index('owner').getAllKeys(owner)) as Promise<string[]>;
 export const deleteSong = (id: string) => run('readwrite', (st) => st.delete(id));

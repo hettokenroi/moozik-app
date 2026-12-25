@@ -3,13 +3,13 @@ import { getState, useUser } from '../store';
 
 let node: ReactNode = null;
 let key = 0;
-/** Người đang đăng nhập lúc mở hộp thoại. Đăng xuất rồi thì hộp thoại cũ không được hiện nữa. */
+/** Whoever was signed in when the dialog opened. After logging out, an old dialog must not show again. */
 let owner: string | undefined;
 const subs = new Set<() => void>();
 const tell = () => subs.forEach((f) => f());
 let box: HTMLDialogElement | null = null;
 
-/** Trên màn hình rộng, menu mở ngay cạnh chỗ bấm. Trên điện thoại, mọi hộp thoại trượt lên từ dưới. */
+/** On a wide screen a menu opens right next to the click. On a phone every dialog slides up from the bottom. */
 type Anchor = { x: number; y: number } | null;
 let anchor: Anchor = null;
 export const anchorOf = (e: React.MouseEvent): Anchor => {
@@ -60,7 +60,7 @@ export function DialogHost() {
       className="dialog"
       aria-labelledby="dialog-title"
       onClose={() => {
-        // Sự kiện này tới trễ. Nếu hộp thoại khác đã kịp mở thì đừng xoá nội dung của nó.
+        // This event arrives late. If another dialog has already opened, leave its content alone.
         if (box?.open) return;
         node = null;
         key++;

@@ -4,39 +4,39 @@ import type { Song } from './types';
 export const catalog = raw as unknown as Song[];
 
 export const genres = [
-  { id: 'classical', name: 'Cổ điển' },
-  { id: 'christmas', name: 'Giáng sinh' },
+  { id: 'classical', name: 'Classical' },
+  { id: 'christmas', name: 'Christmas' },
   { id: 'lofi', name: 'Lo-fi' },
-  { id: 'electronic', name: 'Điện tử' },
+  { id: 'electronic', name: 'Electronic' },
   { id: 'rock', name: 'Rock' },
   { id: 'vpop', name: 'V-pop' },
   { id: 'usuk', name: 'US-UK' },
   { id: 'kpop', name: 'K-pop' },
-  { id: 'other', name: 'Khác' },
+  { id: 'other', name: 'Other' },
 ];
 
-export const genreName = (id: string) => genres.find((g) => g.id === id)?.name ?? 'Khác';
+export const genreName = (id: string) => genres.find((g) => g.id === id)?.name ?? 'Other';
 
 export const albums = [
-  { id: 'co-dien', name: 'Cổ điển bỏ túi', cover: 'hoan-ca', added: Date.UTC(2026, 11, 20) },
-  { id: 'dem-noel', name: 'Đêm Noel', cover: 'jingle-bells', added: Date.UTC(2026, 11, 23) },
-  { id: 'gac-xep', name: 'Gác xép ngày mưa', cover: 'mua-dau-hem', added: Date.UTC(2026, 11, 21) },
-  { id: 'dien-cao-the', name: 'Điện cao thế', cover: 'xa-lo-nua-dem', added: Date.UTC(2026, 11, 22) },
+  { id: 'pocket-classics', name: 'Pocket Classics', cover: 'ode-to-joy', added: Date.UTC(2026, 11, 20) },
+  { id: 'christmas-eve', name: 'Christmas Eve', cover: 'jingle-bells', added: Date.UTC(2026, 11, 23) },
+  { id: 'rainy-attic', name: 'Rainy Day Attic', cover: 'rain-in-the-alley', added: Date.UTC(2026, 11, 21) },
+  { id: 'high-voltage', name: 'High Voltage', cover: 'midnight-highway', added: Date.UTC(2026, 11, 22) },
 ];
 
 const about: Record<string, string> = {
-  'Ludwig van Beethoven': 'Nhà soạn nhạc người Đức, 1770 đến 1827.',
-  'Johann Pachelbel': 'Nhà soạn nhạc người Đức thời Baroque, 1653 đến 1706.',
-  'Erik Satie': 'Nhà soạn nhạc người Pháp, 1866 đến 1925.',
-  'James Lord Pierpont': 'Nhạc sĩ người Mỹ, 1822 đến 1893.',
-  'Franz Xaver Gruber': 'Thầy giáo và nghệ sĩ đàn organ người Áo, 1787 đến 1863.',
-  'Dân ca Anh': 'Bài hát dân gian, không rõ tác giả.',
-  Moozik: 'Nhạc viết riêng cho app này.',
+  'Ludwig van Beethoven': 'German composer, 1770 to 1827.',
+  'Johann Pachelbel': 'German Baroque composer, 1653 to 1706.',
+  'Erik Satie': 'French composer, 1866 to 1925.',
+  'James Lord Pierpont': 'American songwriter, 1822 to 1893.',
+  'Franz Xaver Gruber': 'Austrian teacher and organist, 1787 to 1863.',
+  'Traditional Carol': 'An old English carol, author unknown.',
+  Moozik: 'Music written for this app.',
 };
 export const aboutArtist = (name: string) => about[name] ?? '';
 
-/** "Erik Satie" thành "erik-satie", dùng trong đường dẫn. */
-export const slug = (s: string) => fold(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'khac';
+/** Turns "Erik Satie" into "erik-satie", for use in links. */
+export const slug = (s: string) => fold(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'other';
 
 const palettes: Song['colors'][] = [
   ['#1f4d3a', '#f3e6c4', '#ffb000'],
@@ -54,9 +54,12 @@ export function paletteFor(text: string): Song['colors'] {
   return palettes[h % palettes.length];
 }
 
-/** Bỏ dấu để gõ "dem thanh" vẫn ra "Đêm thánh". */
+/** Drops accents, so typing "fur elise" still finds "Für Elise". */
 export const fold = (s: string) =>
-  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0111/g, 'd').replace(/\u0110/g, 'D').toLowerCase();
+
+/** 1 song, 2 songs, 1,200 songs. */
+export const many = (n: number, what: string) => `${n.toLocaleString('en-US')} ${what}${n === 1 ? '' : 's'}`;
 
 export const clock = (s: number) => {
   const t = Math.max(0, Math.floor(s || 0));

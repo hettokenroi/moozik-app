@@ -1,4 +1,4 @@
-// Cấu hình Firebase đọc từ file .env.local, mỗi người dùng project của mình. Mẫu nằm ở .env.example.
+// The Firebase settings come from .env.local, so everyone uses their own project. See .env.example for a template.
 const env = import.meta.env;
 
 export const config = {
@@ -9,5 +9,5 @@ export const config = {
   appId: env.VITE_FIREBASE_APP_ID,
 };
 
-/** Nút Facebook chỉ hiện sau khi đã bật trong Firebase > Authentication. */
-export const social = { google: true, facebook: env.MODE === 'thu' || env.VITE_FACEBOOK === 'true' };
+/** The Facebook button only shows once it is turned on in Firebase > Authentication. */
+export const social = { google: true, facebook: env.MODE === 'demo' || env.VITE_FACEBOOK === 'true' };

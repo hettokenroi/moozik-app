@@ -18,7 +18,7 @@ export function Field({ label, error, hint, type = 'text', ...rest }: Props) {
       <div className="field-box">
         <input id={id} type={secret && show ? 'text' : type} aria-invalid={!!error} aria-describedby={note ? `${id}-note` : undefined} {...rest} />
         {secret && (
-          <button type="button" className="icon" onClick={() => setShow(!show)} aria-label={show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'} aria-pressed={show}>
+          <button type="button" className="icon" onClick={() => setShow(!show)} aria-label={show ? 'Hide password' : 'Show password'} aria-pressed={show}>
             {show ? <EyeOff /> : <Eye />}
           </button>
         )}

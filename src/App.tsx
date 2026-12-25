@@ -20,18 +20,18 @@ import { useStore, useUser } from './store';
 function Screen({ route }: { route: string }) {
   switch (route.split('/')[1]) {
     case '': return <Home />;
-    case 'tim': return <Search />;
-    case 'thu-vien': return <LibraryScreen />;
+    case 'search': return <Search />;
+    case 'library': return <LibraryScreen />;
     case 'album':
     case 'playlist':
-    case 'nghe-si':
-    case 'the-loai':
-    case 'yeu-thich':
-    case 'nhac-cua-toi': return <Collection path={route} key={route} />;
-    case 'ca-nhan': return <Profile />;
-    case 'cai-dat': return <Settings />;
-    case 'thong-bao': return <Notices />;
-    case 'dang-nghe': return <PlayerScreen />;
+    case 'artist':
+    case 'genre':
+    case 'liked':
+    case 'my-music': return <Collection path={route} key={route} />;
+    case 'profile': return <Profile />;
+    case 'settings': return <Settings />;
+    case 'notifications': return <Notices />;
+    case 'playing': return <PlayerScreen />;
     default: return <Missing />;
   }
 }
@@ -42,9 +42,9 @@ function UserMenu() {
     <>
       <DialogTitle>{user.name}</DialogTitle>
       <ul className="menu">
-        <li><button data-first onClick={() => go('/ca-nhan')}><User /> Hồ sơ</button></li>
-        <li><button onClick={() => go('/cai-dat')}><Gear /> Cài đặt</button></li>
-        <li><button onClick={() => { closeDialog(); void leave(); location.hash = '/'; }}><LogOut /> Đăng xuất</button></li>
+        <li><button data-first onClick={() => go('/profile')}><User /> Profile</button></li>
+        <li><button onClick={() => go('/settings')}><Gear /> Settings</button></li>
+        <li><button onClick={() => { closeDialog(); void leave(); location.hash = '/'; }}><LogOut /> Log out</button></li>
       </ul>
     </>
   );
@@ -56,31 +56,31 @@ function TopBar({ route }: { route: string }) {
     <header className="top">
       <a className="logo" href="#/"><img src="./icons/logo.svg" alt="" width="36" height="36" /><span className="wordmark">Moozik App</span></a>
       <div className="top-mid">
-        <a className="icon home" href="#/" aria-label="Trang chủ" aria-current={route === '/' ? 'page' : undefined}><House /></a>
+        <a className="icon home" href="#/" aria-label="Home" aria-current={route === '/' ? 'page' : undefined}><House /></a>
         <SearchBox auto />
       </div>
       <div className="top-end">
         <Bell />
-        <button className="icon" aria-label="Tài khoản của bạn" onClick={(e) => openDialog(<UserMenu />, anchorOf(e))}><Avatar user={user} /></button>
+        <button className="icon" aria-label="Your account" onClick={(e) => openDialog(<UserMenu />, anchorOf(e))}><Avatar user={user} /></button>
       </div>
     </header>
   );
 }
 
 const tabs = [
-  { to: '/', name: 'Trang chủ', Icon: House, under: ['', 'album', 'nghe-si', 'thong-bao'] },
-  { to: '/tim', name: 'Tìm kiếm', Icon: Glass, under: ['tim', 'the-loai'] },
-  { to: '/thu-vien', name: 'Thư viện', Icon: Shelf, under: ['thu-vien', 'ca-nhan', 'cai-dat', 'yeu-thich', 'playlist', 'nhac-cua-toi'] },
+  { to: '/', name: 'Home', Icon: House, under: ['', 'album', 'artist', 'notifications'] },
+  { to: '/search', name: 'Search', Icon: Glass, under: ['search', 'genre'] },
+  { to: '/library', name: 'Library', Icon: Shelf, under: ['library', 'profile', 'settings', 'liked', 'playlist', 'my-music'] },
 ];
 
 function Tabs({ route }: { route: string }) {
   const here = route.split('/')[1];
   return (
-    <nav className="tabs" aria-label="Chính">
+    <nav className="tabs" aria-label="Main">
       {tabs.map(({ to, name, Icon, under }) => (
         <a key={to} href={`#${to}`} className="tab" aria-current={under.includes(here) ? 'page' : undefined}><Icon /><span>{name}</span></a>
       ))}
-      <button className="tab" onClick={() => openDialog(<CreateMenu />)}><Plus /><span>Tạo</span></button>
+      <button className="tab" onClick={() => openDialog(<CreateMenu />)}><Plus /><span>Create</span></button>
     </nav>
   );
 }
@@ -99,7 +99,7 @@ function Shell() {
   const roomy = useMedia('(min-width: 1180px)');
   const [panel, setPanel] = useState(() => localStorage.getItem('m143.panel') !== 'off');
   const song = useCurrentSong();
-  const full = route === '/dang-nghe';
+  const full = route === '/playing';
   const showPanel = roomy && panel && !!song;
 
   useEffect(() => watch(main.current), []);
@@ -108,11 +108,11 @@ function Shell() {
       first.current = false;
       return;
     }
-    // Đang gõ ở ô tìm kiếm thì giữ nguyên con trỏ ở đó.
+    // Keep the cursor in the search box while the person is typing there.
     if (settle(route) && !document.activeElement?.closest('.top .searchbar')) main.current?.focus({ preventScroll: true });
   }, [route]);
 
-  // Bài nghe dở có thể nằm trong nhạc tự thêm hoặc kho chung, nên thử lại khi các danh sách đó tải xong.
+  // The last song may be one of the person's own or from the shared library, so try again once those lists arrive.
   useEffect(restore, [mine.length > 0, shared.length > 0]);
 
   const flip = () => {
@@ -123,7 +123,7 @@ function Shell() {
   return (
     <div className={`app${full ? ' full' : ''}${showPanel ? ' with-now' : ''}`}>
       {wide && !full && <TopBar route={route} />}
-      {wide && !full && <aside className="side" aria-label="Thư viện"><Library side /></aside>}
+      {wide && !full && <aside className="side" aria-label="Library"><Library side /></aside>}
       <main ref={main} tabIndex={-1}><Screen route={route} /></main>
       {!full && showPanel && <NowPanel onClose={flip} />}
       {!full && (wide
@@ -133,7 +133,7 @@ function Shell() {
   );
 }
 
-/** Có lỗi bất ngờ thì báo cho người dùng biết, thay vì để trang trắng. */
+/** Tells the person when something breaks, instead of leaving a blank page. */
 class Guard extends Component<{ children: ReactNode }, { broken: boolean }> {
   override state = { broken: false };
   static getDerivedStateFromError() {
@@ -143,9 +143,9 @@ class Guard extends Component<{ children: ReactNode }, { broken: boolean }> {
     if (!this.state.broken) return this.props.children;
     return (
       <main className="page">
-        <h1>App gặp trục trặc</h1>
-        <p>Nhạc và playlist của bạn vẫn được giữ. Tải lại trang để nghe tiếp.</p>
-        <p><button className="btn" onClick={() => location.reload()}>Tải lại trang</button></p>
+        <h1>Something went wrong</h1>
+        <p>Your music and playlists are safe. Reload the page to keep listening.</p>
+        <p><button className="btn" onClick={() => location.reload()}>Reload page</button></p>
       </main>
     );
   }
@@ -170,7 +170,7 @@ export function App() {
 
   return (
     <Guard>
-      {phase === 'loading' ? <div className="splash"><img src="./icons/logo.svg" alt="Đang mở Moozik App" width="148" height="148" /></div>
+      {phase === 'loading' ? <div className="splash"><img src="./icons/logo.svg" alt="Opening Moozik App" width="148" height="148" /></div>
         : user ? <Shell key={user.id} /> : <Auth />}
       <DialogHost />
       <Toast />

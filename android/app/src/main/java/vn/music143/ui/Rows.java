@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Adapter dùng chung cho mọi danh sách: chỉ cần cho biết khoá của từng mục, bố cục và cách điền dữ liệu. */
+/** One adapter for every list: it only needs each item's key, its layout and how to fill it. */
 class Rows<T, B extends ViewBinding> extends RecyclerView.Adapter<Rows.Holder<B>> {
     interface Key<T> {
         Object of(T item);
@@ -60,7 +60,7 @@ class Rows<T, B extends ViewBinding> extends RecyclerView.Adapter<Rows.Holder<B>
         boolean same = now.equals(keys);
         items = list;
         keys = now;
-        // Vẫn các mục cũ thì chỉ điền lại chữ và màu, để danh sách không nháy và không mất chỗ đang cuộn.
+        // With the same items, only refill the text and colours, so the list doesn't flicker or lose its scroll position.
         if (same) notifyItemRangeChanged(0, list.size(), "fill");
         else notifyDataSetChanged();
     }

@@ -7,7 +7,7 @@ import java.util.Arrays;
 
 import vn.music143.data.Store;
 
-/** Thêm, sửa, xoá playlist của người dùng. */
+/** Creates, edits and deletes the person's playlists. */
 public final class PlaylistDao {
     private PlaylistDao() {}
 
@@ -15,7 +15,7 @@ public final class PlaylistDao {
         return Store.under("playlists").document(id);
     }
 
-    /** Trả về mã của playlist mới. */
+    /** Returns the id of the new playlist. */
     public static String create(String name, String... songs) {
         DocumentReference d = Store.under("playlists").document();
         d.set(UserDao.map("name", name.trim(), "songs", Arrays.asList(songs), "at", System.currentTimeMillis())).addOnFailureListener(UserDao::refused);

@@ -8,17 +8,17 @@ export interface Song {
   album?: string;
   colors: [ground: string, ink: string, hot: string];
   duration: number;
-  /** Bài có sẵn trong app thì có địa chỉ cố định, bài khác lấy từ Firebase Storage. */
+  /** Built-in songs have a fixed address, the rest come from Firebase Storage. */
   src?: string;
   notes?: Note[];
   peaks?: number[];
   size?: number;
   at?: number;
-  /** Nhạc riêng của người dùng. */
+  /** The person's own music. */
   mine?: boolean;
-  /** Bài trong kho chung do người quản lý đưa lên. */
+  /** A song in the shared library, added by a manager. */
   shared?: boolean;
-  /** File đã nằm trên Firebase Storage. */
+  /** The file is on Firebase Storage. */
   cloud?: boolean;
 }
 
@@ -43,7 +43,7 @@ export interface User {
 
 export type Repeat = 'off' | 'all' | 'one';
 
-/** Nơi một bài đang được phát từ đó, ví dụ một album. */
+/** Where a song is being played from, for example an album. */
 export interface Place {
   kind: string;
   name: string;
@@ -59,19 +59,19 @@ export interface Last {
 }
 
 export interface UserData {
-  /** Mới nhất đứng đầu. */
+  /** Newest first. */
   likes: string[];
-  /** "album:..." đã lưu và "artist:..." đang theo dõi. */
+  /** Saved albums as "album:..." and followed artists as "artist:...". */
   saved: string[];
   playlists: Playlist[];
   plays: Record<string, number>;
   recent: string[];
-  /** Đường dẫn các album, playlist, nghệ sĩ mới nghe. */
+  /** Links to the albums, playlists and artists played recently. */
   places: string[];
   last: Last | null;
   shuffle: boolean;
   repeat: Repeat;
-  /** Lần cuối mở trang Thông báo. */
+  /** When the Notifications page was last opened. */
   seen: number;
 }
 

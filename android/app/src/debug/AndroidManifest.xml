@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Chỉ bản thử mới được nói chuyện không mã hoá với Firebase giả lập trên máy tính. -->
+    <!-- Only the demo build may talk to the emulators on the computer without encryption. -->
     <application android:networkSecurityConfig="@xml/network" />
 </manifest>

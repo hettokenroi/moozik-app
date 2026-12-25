@@ -13,7 +13,7 @@ import vn.music143.model.Playlist;
 import vn.music143.model.Song;
 import vn.music143.model.SongGroup;
 
-/** Dựng các nhóm bài từ địa chỉ như "/album/dem-noel". Bản web dùng cùng cách đặt địa chỉ, nên hai bên hiểu nhau. */
+/** Builds groups of songs from addresses such as "/album/christmas-eve". The web version uses the same addresses, so the two understand each other. */
 public final class Groups {
     private Groups() {}
 
@@ -21,7 +21,7 @@ public final class Groups {
     public static final int[] MINE = {0xff2f6f8f, 0xffffffff};
 
     public static String count(int n) {
-        return n + " bài";
+        return Text.many(n, "song");
     }
 
     @Nullable
@@ -41,7 +41,7 @@ public final class Groups {
                     g.songs.add(x);
                     artists.add(x.artist);
                 }
-                g.sub = artists.size() == 1 ? g.songs.get(0).artist : "Nhiều nghệ sĩ";
+                g.sub = artists.size() == 1 ? g.songs.get(0).artist : "Various artists";
                 g.face = s.find(a.cover);
                 g.key = "album:" + id;
                 return g;
@@ -51,20 +51,20 @@ public final class Groups {
                     if (!p.id.equals(id)) continue;
                     SongGroup g = new SongGroup(to, "Playlist", p.name);
                     g.songs = s.pick(p.songs);
-                    g.sub = g.songs.isEmpty() ? "Chưa có bài nào" : count(g.songs.size());
+                    g.sub = g.songs.isEmpty() ? "No songs yet" : count(g.songs.size());
                     g.face = g.songs.isEmpty() ? null : g.songs.get(0);
                     g.mosaic = true;
                     return g;
                 }
                 return null;
             }
-            case "nghe-si": {
+            case "artist": {
                 List<Song> songs = new ArrayList<>();
                 for (Song x : s.allSongs()) if (Text.slug(x.artist).equals(id)) songs.add(x);
                 if (songs.isEmpty()) return null;
                 Song face = songs.get(0);
-                SongGroup g = new SongGroup(to, "Nghệ sĩ", face.artist);
-                // Bài nhiều người nghe đứng trước.
+                SongGroup g = new SongGroup(to, "Artist", face.artist);
+                // The most played songs come first.
                 Collections.sort(songs, (a, b) -> Long.compare(s.plays(b), s.plays(a)));
                 g.songs = songs;
                 String about = Catalog.about(face.artist);
@@ -74,8 +74,8 @@ public final class Groups {
                 g.key = "artist:" + id;
                 return g;
             }
-            case "the-loai": {
-                SongGroup g = new SongGroup(to, "Thể loại", Catalog.genreName(id));
+            case "genre": {
+                SongGroup g = new SongGroup(to, "Genre", Catalog.genreName(id));
                 for (Song x : s.allSongs()) if (id.equals(x.genre)) g.songs.add(x);
                 if (g.songs.isEmpty()) return null;
                 g.sub = count(g.songs.size());
@@ -83,17 +83,17 @@ public final class Groups {
                 g.mosaic = true;
                 return g;
             }
-            case "yeu-thich": {
-                SongGroup g = new SongGroup(to, "Playlist", "Bài đã thích");
+            case "liked": {
+                SongGroup g = new SongGroup(to, "Playlist", "Liked songs");
                 g.songs = s.pick(s.likes);
                 g.sub = count(g.songs.size());
                 g.sign = "heart";
                 return g;
             }
-            case "nhac-cua-toi": {
-                SongGroup g = new SongGroup(to, "Playlist", "Nhạc của tôi");
+            case "my-music": {
+                SongGroup g = new SongGroup(to, "Playlist", "My music");
                 g.songs = new ArrayList<>(s.mine);
-                g.sub = s.mine.isEmpty() ? "Thêm nhạc từ máy" : count(s.mine.size());
+                g.sub = s.mine.isEmpty() ? "Add your songs" : count(s.mine.size());
                 g.sign = "up";
                 return g;
             }
@@ -119,15 +119,15 @@ public final class Groups {
 
     public static List<String> artists(boolean withMine) {
         Set<String> set = new LinkedHashSet<>();
-        for (Song x : Catalog.songs) set.add("/nghe-si/" + Text.slug(x.artist));
-        for (Song x : Store.get().shared) set.add("/nghe-si/" + Text.slug(x.artist));
-        if (withMine) for (Song x : Store.get().mine) set.add("/nghe-si/" + Text.slug(x.artist));
+        for (Song x : Catalog.songs) set.add("/artist/" + Text.slug(x.artist));
+        for (Song x : Store.get().shared) set.add("/artist/" + Text.slug(x.artist));
+        if (withMine) for (Song x : Store.get().mine) set.add("/artist/" + Text.slug(x.artist));
         return new ArrayList<>(set);
     }
 
     public static List<String> genres() {
         List<String> list = new ArrayList<>();
-        for (String g : Catalog.GENRES.keySet()) list.add("/the-loai/" + g);
+        for (String g : Catalog.GENRES.keySet()) list.add("/genre/" + g);
         return list;
     }
 
@@ -137,10 +137,10 @@ public final class Groups {
         return list;
     }
 
-    /** Album đã lưu và nghệ sĩ đang theo dõi. */
+    /** Saved albums and followed artists. */
     public static List<String> saved() {
         List<String> list = new ArrayList<>();
-        for (String k : Store.get().saved) list.add(k.replaceFirst("^album:", "/album/").replaceFirst("^artist:", "/nghe-si/"));
+        for (String k : Store.get().saved) list.add(k.replaceFirst("^album:", "/album/").replaceFirst("^artist:", "/artist/"));
         return list;
     }
 }

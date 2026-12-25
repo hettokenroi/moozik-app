@@ -1,4 +1,4 @@
-// Vẽ logo "1-4-3": ba vòng nốt, vòng trong 1 cung, vòng giữa 4 cung, vòng ngoài 3 cung.
+// Draws the "1-4-3" logo: three rings of notes, with 1 arc inside, 4 in the middle and 3 outside.
 import { deflateSync } from 'node:zlib';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -56,7 +56,7 @@ for (const size of [192, 512]) {
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
     const sum = [0, 0, 0];
     for (let i = 0; i < S; i++) for (let j = 0; j < S; j++) {
-      // Thu nhỏ một chút để không bị cắt khi hệ điều hành bo tròn biểu tượng.
+      // Slightly smaller, so nothing is cut off when the system rounds the icon.
       const u = (((x + (i + 0.5) / S) / size) * 100 - 50) * 1.18 + 50;
       const v = (((y + (j + 0.5) / S) / size) * 100 - 50) * 1.18 + 50;
       color(u, v).forEach((c, k) => (sum[k] += c));

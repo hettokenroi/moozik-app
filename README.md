@@ -1,23 +1,23 @@
 # Moozik App
 
-App nghe nhạc cho Android (viết bằng Java) và web, dùng chung tài khoản và dữ liệu trên Firebase.
+A music player for Android (written in Java) and the web. Both share the same accounts and data on Firebase.
 
-![Trang chủ và trình phát của Moozik App](docs/moozik-app.png)
+![The home page and player of Moozik App](docs/moozik-app.png)
 
-Nghe thử bản web: https://music143-2a9bb.web.app
+Try the web version: https://music143-2a9bb.web.app
 
-## Làm được gì
+## What it does
 
-- Đăng ký, đăng nhập bằng email hoặc Google
-- Tìm bài, nghe theo album, nghệ sĩ, thể loại
-- Tạo playlist, thả tim, nghe tiếp bài đang dở
-- Hàng chờ, trộn bài, lặp lại, nghe khi tắt màn hình
-- Thêm nhạc của riêng bạn, nghe được khi mất mạng
-- Giao diện tối và sáng
+- Sign up and log in with email or Google
+- Find songs and play by album, artist or genre
+- Make playlists, like songs, pick up where you left off
+- Queue, shuffle, repeat, and playback with the screen off
+- Add your own music and play it offline
+- Dark and light themes
 
-## Chạy thử trong vài phút
+## Try it in a few minutes
 
-Không cần tài khoản Firebase. Máy cần có [Node.js](https://nodejs.org) 22.12 trở lên và Java 21 trở lên.
+You don't need a Firebase account. You need [Node.js](https://nodejs.org) 22.12 or newer and Java 21 or newer.
 
 ```
 git clone https://github.com/hettokenroi/moozik-app.git
@@ -26,67 +26,67 @@ npm install
 npm run local
 ```
 
-Mở http://localhost:5143 rồi đăng ký một tài khoản bất kỳ. Mọi thứ chạy ngay trên máy bạn, tắt đi là dữ liệu thử mất.
+Open http://localhost:5143 and sign up with any email. Everything runs on your own computer, and the test data is gone once you stop it.
 
-Bản Android: xem [android/README.md](android/README.md).
+For the Android app, see [android/README.md](android/README.md).
 
-## Dùng Firebase của bạn
+## Use your own Firebase
 
-Muốn dữ liệu được lưu lại và đưa app lên mạng thì cần một project Firebase riêng, gói miễn phí là đủ.
+To keep your data and put the app online you need your own Firebase project. The free plan is enough.
 
-1. Vào [Firebase](https://console.firebase.google.com), tạo project mới.
-2. Mở **Authentication**, bật **Email/Password**. Muốn có nút Google thì bật thêm **Google**.
-3. Mở **Firestore Database**, bấm tạo, chọn **production mode**.
-4. Vào **Project settings > Your apps**, thêm một **Web app**.
-5. Chép file `.env.example` thành `.env.local`, điền các giá trị Firebase vừa đưa cho bạn.
-6. Nối thư mục này với project của bạn:
+1. Go to [Firebase](https://console.firebase.google.com) and create a project.
+2. Open **Authentication** and turn on **Email/Password**. For the Google button, turn on **Google** too.
+3. Open **Firestore Database**, create a database and choose **production mode**.
+4. In **Project settings > Your apps**, add a **Web app**.
+5. Copy `.env.example` to `.env.local` and fill in the values Firebase just gave you.
+6. Connect this folder to your project:
 
 ```
 npx firebase login
 npx firebase use --add
 ```
 
-7. Đưa web và luật bảo mật lên:
+7. Put the web app and the security rules online:
 
 ```
 npm run deploy
 ```
 
-Từ đó `npm run dev` sẽ chạy trên máy bạn với dữ liệu thật.
+From then on, `npm run dev` runs the app on your computer with your real data.
 
-Muốn lưu file nhạc lên Firebase, thêm nhạc cho mọi người nghe hoặc đăng nhập bằng Facebook, xem [docs/tuy-chon.md](docs/tuy-chon.md).
+To store music files on Firebase, add songs for everyone or log in with Facebook, see [docs/extras.md](docs/extras.md).
 
-## Bảo mật
+## Security
 
-- Đừng đưa `.env.local`, `google-services.json`, `.firebaserc` và khoá ký app (`.jks`, `.keystore`) lên GitHub. File `.gitignore` đã chặn sẵn.
-- Ai đọc và ghi được gì là do luật trong thư mục `firebase/` quyết định. Phải đưa luật này lên project của bạn trước khi cho người khác dùng app; `npm run deploy` làm luôn việc đó.
-- Sửa luật xong thì chạy `npm test` để kiểm tra lại.
+- Never put `.env.local`, `google-services.json`, `.firebaserc` or app signing keys (`.jks`, `.keystore`) on GitHub. `.gitignore` already blocks them.
+- The rules in `firebase/` decide who can read and write what. They must be online in your project before anyone else uses the app; `npm run deploy` takes care of that.
+- After changing the rules, run `npm test` to check them.
 
-## Các lệnh
+## Commands
 
-| Lệnh | Để làm gì |
+| Command | What it does |
 |---|---|
-| `npm run local` | Chạy web với Firebase giả lập trên máy |
-| `npm run emulators` | Chỉ mở Firebase giả lập, dùng khi thử bản Android |
-| `npm run dev` | Chạy web với project Firebase của bạn |
-| `npm test` | Kiểm tra luật bảo mật |
-| `npm run build` | Tạo bản web hoàn chỉnh trong `dist/` |
-| `npm run deploy` | Đưa web và luật bảo mật lên Firebase |
+| `npm run local` | Runs the web app with the Firebase emulators on your computer |
+| `npm run emulators` | Starts only the Firebase emulators, for trying the Android app |
+| `npm run dev` | Runs the web app with your Firebase project |
+| `npm test` | Tests the security rules |
+| `npm run build` | Builds the finished web app into `dist/` |
+| `npm run deploy` | Puts the web app and the security rules on Firebase |
 
-## Code nằm ở đâu
+## Where the code is
 
-- `android/`: app Android
-- `src/screens/`: từng màn hình của bản web
-- `src/player.ts`: phát nhạc, hàng chờ, trộn bài, lặp lại
-- `src/store.ts`: tài khoản, playlist, yêu thích, đồng bộ với Firebase
-- `src/styles.css`: màu, chữ, bố cục
-- `firebase/`: luật bảo mật
-- `scripts/songs.mjs`: nốt nhạc của 13 bài mẫu, sửa xong chạy `npm run music`
+- `android/`: the Android app
+- `src/screens/`: the pages of the web app
+- `src/player.ts`: playback, queue, shuffle, repeat
+- `src/store.ts`: accounts, playlists, likes, syncing with Firebase
+- `src/styles.css`: colours, type, layout
+- `firebase/`: security rules
+- `scripts/songs.mjs`: the notes of the 13 sample songs. Run `npm run music` after changing them
 
-## Giấy phép
+## License
 
-Code dùng giấy phép [MIT](LICENSE): bạn được dùng lại, sửa và chia sẻ, chỉ cần giữ lại file giấy phép.
+The code is under the [MIT license](LICENSE): you can reuse, change and share it as long as you keep the license file.
 
-Trong 13 bài nhạc mẫu, bảy bài là giai điệu đã hết hạn bảo hộ, sáu bài viết riêng cho app. Tất cả do `scripts/` tổng hợp ra và cũng theo giấy phép MIT.
+Of the 13 sample songs, seven are melodies in the public domain and six were written for this app. All of them are generated by `scripts/` and are under the MIT license too.
 
-Hai font Phudu và Be Vietnam Pro theo giấy phép SIL Open Font License, bản đầy đủ nằm trong `android/app/src/main/assets/licenses`.
+The Phudu and Be Vietnam Pro fonts are under the SIL Open Font License. The full text is in `android/app/src/main/assets/licenses`.

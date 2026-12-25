@@ -4,7 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/** Bài đang nghe dở, để mở lại đúng chỗ trên bất kỳ máy nào. */
+/** The last song played, to reopen it at the same spot on any device. */
 public class Last {
     public String id;
     public double at;
@@ -22,7 +22,7 @@ public class Last {
         return l;
     }
 
-    /** Lần trước đã nghe tới cuối bài thì nghe lại từ đầu, không thì bấm phát sẽ hết bài ngay. */
+    /** If the song was played to the end, start over, or pressing play would finish it at once. */
     public double resumeAt(Song song) {
         return song.id.equals(id) && at < song.duration - 3 ? at : 0;
     }

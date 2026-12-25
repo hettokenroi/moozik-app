@@ -4,7 +4,7 @@ import { place, type Bundle } from '../bundles';
 import { currentId, playList, resume, toggle, usePlayer } from '../player';
 import type { Place, Song } from '../types';
 
-/** Nút phát tròn. Đang phát đúng danh sách này thì thành nút tạm dừng. */
+/** The round play button. Becomes a pause button while this very list is playing. */
 export function PlayFab({ ids, from, start, className = '' }: { ids: string[]; from: Place; start?: string; className?: string }) {
   const p = usePlayer();
   const here = p.from?.to === from.to && (!start || p.queue[p.pos] === start);
@@ -12,7 +12,7 @@ export function PlayFab({ ids, from, start, className = '' }: { ids: string[]; f
   if (!ids.length) return null;
   return (
     <button
-      className={`fab ${className}`} aria-label={`${on ? 'Tạm dừng' : 'Phát'} ${from.name}`}
+      className={`fab ${className}`} aria-label={`${on ? 'Pause' : 'Play'} ${from.name}`}
       onClick={() => (here && currentId() ? resume(ids) : playList(ids, start, from))}
     >
       {on ? <Pause fill="currentColor" /> : <Play fill="currentColor" />}
@@ -44,7 +44,7 @@ export function SongCard({ song, sub, list, from, art }: { song: Song; sub: stri
   const here = p.queue[p.pos] === song.id;
   return (
     <li className="card">
-      <button onClick={() => (here ? toggle() : playList(list, song.id, from))} aria-label={`${here && p.playing ? 'Tạm dừng' : 'Phát'} ${song.title}, ${song.artist}`}>
+      <button onClick={() => (here ? toggle() : playList(list, song.id, from))} aria-label={`${here && p.playing ? 'Pause' : 'Play'} ${song.title}, ${song.artist}`}>
         <span className="card-art">{art}</span>
         <span className="card-title">{song.title}</span>
         <span className="card-sub">{sub}</span>
@@ -54,7 +54,7 @@ export function SongCard({ song, sub, list, from, art }: { song: Song; sub: stri
   );
 }
 
-/** Một hàng thẻ cuộn ngang. Trên máy tính có thêm hai nút mũi tên khi hàng dài hơn khung. */
+/** A row of cards that scrolls sideways. On a computer it gets two arrow buttons when the row is wider than the frame. */
 export function Shelf({ title, more, children }: { title: string; more?: string; children: ReactNode }) {
   const row = useRef<HTMLUListElement>(null);
   const [ends, setEnds] = useState('both');
@@ -76,11 +76,11 @@ export function Shelf({ title, more, children }: { title: string; more?: string;
     <section className="shelf">
       <div className="shelf-head">
         <h2>{title}</h2>
-        {more && <a href={`#${more}`}>Xem tất cả</a>}
+        {more && <a href={`#${more}`}>See all</a>}
         {ends !== 'both' && (
           <>
-            <button className="icon" aria-label={`Lùi: ${title}`} disabled={ends === 'start'} onClick={() => move(-1)}><ChevronLeft /></button>
-            <button className="icon" aria-label={`Xem tiếp: ${title}`} disabled={ends === 'end'} onClick={() => move(1)}><ChevronRight /></button>
+            <button className="icon" aria-label={`Back: ${title}`} disabled={ends === 'start'} onClick={() => move(-1)}><ChevronLeft /></button>
+            <button className="icon" aria-label={`More: ${title}`} disabled={ends === 'end'} onClick={() => move(1)}><ChevronRight /></button>
           </>
         )}
       </div>

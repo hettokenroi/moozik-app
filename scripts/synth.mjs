@@ -1,4 +1,4 @@
-// Bộ tổng hợp âm thanh nhỏ, chạy bằng Node. Mỗi nhạc cụ cộng thẳng vào một "bus" stereo.
+// A small sound synthesiser that runs in Node. Every instrument is added straight into a stereo "bus".
 export const SR = 44100;
 const TAU = Math.PI * 2;
 
@@ -7,7 +7,7 @@ export const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
 const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 export function midi(name) {
   const m = /^([A-G])([#b]?)(-?\d)$/.exec(name);
-  if (!m) throw new Error(`Nốt không hợp lệ: ${name}`);
+  if (!m) throw new Error(`Invalid note: ${name}`);
   return 12 * (Number(m[3]) + 1) + STEP[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
 }
 
@@ -143,7 +143,7 @@ export const instruments = {
       return lp2 * gate(t, dur, 0.004, 0.15) * vel * 0.36;
     });
   },
-  // Hợp âm quãng năm qua méo tiếng, dùng cho rock.
+  // Distorted power chords, for rock.
   guitar(bus, t0, dur, m, vel, pan = 0) {
     const notes = [m, m + 7, m + 12].map((x) => {
       const N = Math.round(SR / hz(x));
@@ -261,7 +261,7 @@ export function reverb(bus, wet, room = 0.8) {
   }
 }
 
-// Cân âm lượng theo RMS để các bài to ngang nhau, rồi chặn đỉnh mềm.
+// Balances the volume by RMS so all songs sound equally loud, then softly limits the peaks.
 export function master(bus, target = 0.13) {
   let sum = 0;
   for (let i = 0; i < bus.n; i++) sum += bus.l[i] ** 2 + bus.r[i] ** 2;

@@ -1,7 +1,7 @@
 {
   "name": "Moozik App",
   "short_name": "Moozik App",
-  "lang": "vi",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

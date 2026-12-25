@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:tools="http://schemas.android.com/tools" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:clickable="true" android:focusable="true" android:orientation="vertical">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:gravity="center_vertical" android:paddingHorizontal="4dp">
-        <ImageButton android:id="@+id/close" style="@style/IconButton" android:src="@drawable/ic_down" android:contentDescription="@string/thu_nho_trinh_phat" />
+        <ImageButton android:id="@+id/close" style="@style/IconButton" android:src="@drawable/ic_down" android:contentDescription="@string/minimise_player" />
         <LinearLayout android:id="@+id/place" android:layout_width="0dp" android:layout_height="wrap_content" android:minHeight="48dp" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-            <TextView android:id="@+id/place_kind" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" tools:text="Đang phát từ album" />
-            <TextView android:id="@+id/place_name" style="@style/Text.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="15sp" tools:text="Đêm Noel" />
+            <TextView android:id="@+id/place_kind" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" tools:text="Playing from album" />
+            <TextView android:id="@+id/place_name" style="@style/Text.Item" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="15sp" tools:text="Christmas Eve" />
         </LinearLayout>
-        <ImageButton android:id="@+id/more" style="@style/IconButton" android:src="@drawable/ic_more" android:contentDescription="@string/tuy_chon_cho_bai_nay" />
+        <ImageButton android:id="@+id/more" style="@style/IconButton" android:src="@drawable/ic_more" android:contentDescription="@string/song_options" />
     </LinearLayout>
     <vn.music143.art.DiscView android:id="@+id/disc" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginHorizontal="24dp" android:layout_marginVertical="12dp" android:importantForAccessibility="no" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:paddingStart="24dp" android:paddingEnd="12dp">
@@ -16,23 +16,23 @@
         </LinearLayout>
         <ImageButton android:id="@+id/like" style="@style/IconButton" android:src="@drawable/ic_heart" />
     </LinearLayout>
-    <SeekBar android:id="@+id/seek" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginHorizontal="8dp" android:max="1000" android:contentDescription="@string/tua_bai" />
+    <SeekBar android:id="@+id/seek" android:layout_width="match_parent" android:layout_height="40dp" android:layout_marginHorizontal="8dp" android:max="1000" android:contentDescription="@string/seek" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingHorizontal="24dp">
         <TextView android:id="@+id/now" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:textSize="13sp" android:fontFeatureSettings="tnum" tools:text="0:12" />
         <TextView android:id="@+id/total" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:fontFeatureSettings="tnum" tools:text="1:02" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:paddingHorizontal="12dp" android:paddingTop="4dp">
-        <ImageButton android:id="@+id/shuffle" style="@style/IconButton" android:src="@drawable/ic_shuffle" android:contentDescription="@string/phat_ngau_nhien" />
+        <ImageButton android:id="@+id/shuffle" style="@style/IconButton" android:src="@drawable/ic_shuffle" android:contentDescription="@string/shuffle" />
         <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
-        <ImageButton android:id="@+id/prev" style="@style/IconButton" android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/ic_prev" android:contentDescription="@string/bai_truoc" />
+        <ImageButton android:id="@+id/prev" style="@style/IconButton" android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/ic_prev" android:contentDescription="@string/previous_song" />
         <ImageButton android:id="@+id/play" android:layout_width="72dp" android:layout_height="72dp" android:layout_marginHorizontal="12dp" android:background="@drawable/bg_brand_circle" android:src="@drawable/ic_play" />
-        <ImageButton android:id="@+id/next" style="@style/IconButton" android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/ic_next" android:contentDescription="@string/bai_sau" />
+        <ImageButton android:id="@+id/next" style="@style/IconButton" android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/ic_next" android:contentDescription="@string/next_song" />
         <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
         <ImageButton android:id="@+id/repeat" style="@style/IconButton" android:src="@drawable/ic_repeat" />
     </LinearLayout>
     <LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginBottom="8dp" android:gravity="center_vertical" android:paddingHorizontal="12dp">
-        <ImageButton android:id="@+id/add" style="@style/IconButton" android:src="@drawable/ic_playlist_add" android:contentDescription="@string/them_vao_playlist" />
-        <TextView android:id="@+id/up_next" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:layout_marginHorizontal="8dp" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:background="?attr/selectableItemBackground" android:textSize="14sp" tools:text="Tiếp theo: Đêm thánh vô cùng" />
-        <ImageButton android:id="@+id/queue" style="@style/IconButton" android:src="@drawable/ic_queue" android:contentDescription="@string/xem_hang_cho" />
+        <ImageButton android:id="@+id/add" style="@style/IconButton" android:src="@drawable/ic_playlist_add" android:contentDescription="@string/add_to_playlist" />
+        <TextView android:id="@+id/up_next" android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:layout_marginHorizontal="8dp" android:gravity="center" android:maxLines="1" android:ellipsize="end" android:background="?attr/selectableItemBackground" android:textSize="14sp" tools:text="Up next: Silent Night" />
+        <ImageButton android:id="@+id/queue" style="@style/IconButton" android:src="@drawable/ic_queue" android:contentDescription="@string/view_queue" />
     </LinearLayout>
 </LinearLayout>

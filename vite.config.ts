@@ -4,11 +4,11 @@ import { defineConfig, loadEnv } from 'vite';
 const NEED = ['VITE_FIREBASE_API_KEY', 'VITE_FIREBASE_AUTH_DOMAIN', 'VITE_FIREBASE_PROJECT_ID', 'VITE_FIREBASE_APP_ID'];
 
 export default defineConfig(({ mode, isPreview }) => {
-  // Chế độ "thu" dùng Firebase giả lập nên không cần cấu hình gì.
-  if (mode !== 'thu' && !isPreview) {
+  // The "demo" mode uses the Firebase emulators, so it needs no settings.
+  if (mode !== 'demo' && !isPreview) {
     const env = loadEnv(mode, process.cwd(), 'VITE_');
     const missing = NEED.filter((k) => !env[k]);
-    if (missing.length) throw new Error(`Thiếu ${missing.join(', ')}.\nChép .env.example thành .env.local rồi điền thông tin project Firebase của bạn, hoặc chạy "npm run local" để thử mà không cần Firebase.`);
+    if (missing.length) throw new Error(`Missing ${missing.join(', ')}.\nCopy .env.example to .env.local and fill in your own Firebase project, or run "npm run local" to try the app without Firebase.`);
   }
   return {
     base: './',
@@ -19,7 +19,7 @@ export default defineConfig(({ mode, isPreview }) => {
       chunkSizeWarningLimit: 700,
       rolldownOptions: {
         output: {
-          // Tách thư viện ra riêng: sửa app thì người dùng chỉ tải lại phần nhỏ vừa đổi.
+          // Keeps libraries in separate files, so an app update only downloads the small part that changed.
           codeSplitting: {
             groups: [
               { name: 'firestore', test: /node_modules[\\/]@firebase[\\/](firestore|webchannel-wrapper)/ },
