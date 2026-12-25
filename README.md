@@ -1,92 +1,129 @@
-# Moozik App
+# Moozik App - Music Player
 
-A music player for Android (written in Java) and the web. Both share the same accounts and data on Firebase.
+Moozik App is a music player for Android and the web. You can find songs, make playlists, like songs and add your own music. Both versions use the same account and data on Firebase.
 
-![The home page and player of Moozik App](docs/moozik-app.png)
+<img src="docs/moozik-app.png" alt="Moozik App on Android" width="480">
 
-Try the web version: https://music143-2a9bb.web.app
+## Tech Stack
 
-## What it does
+### Android:
 
-- Sign up and log in with email or Google
-- Find songs and play by album, artist or genre
-- Make playlists, like songs, pick up where you left off
-- Queue, shuffle, repeat, and playback with the screen off
-- Add your own music and play it offline
-- Dark and light themes
+- **Java**: App code.
+- **Material Components**: UI components.
+- **Media3 ExoPlayer**: Playing music, also with the screen off.
 
-## Try it in a few minutes
+### Web:
 
-You don't need a Firebase account. You need [Node.js](https://nodejs.org) 22.12 or newer and Java 21 or newer.
+- **ReactJS** and **TypeScript**: UI development.
+- **Vite**: Dev server and build.
+- **CSS**: Styling.
+
+### Backend:
+
+- **Firebase Authentication**: Log in with email or Google.
+- **Cloud Firestore**: Database.
+- **Firebase Storage**: Music files (optional).
+- **Firebase Hosting**: Deployment.
+
+## Live Demo
+
+[Moozik App - Live Demo](https://music143-2a9bb.web.app)
+
+## How to Run the Project
+
+You need Node.js 22.12+ and Java 21+. For Android you also need Android Studio.
+
+### Web (no Firebase account needed)
+
+1. Clone the repository:
+
+   ```
+   git clone https://github.com/hettokenroi/moozik-app.git
+   ```
+
+2. Go to the project folder and install the dependencies:
+
+   ```
+   cd moozik-app
+   npm install
+   ```
+
+3. Start the app:
+
+   ```
+   npm run local
+   ```
+
+4. Open http://localhost:5143 and sign up with any email. The test data is deleted when you stop the app.
+
+### Android (no Firebase account needed)
+
+1. Do steps 1 and 2 above, then start the Firebase emulators and keep the window open:
+
+   ```
+   npm run emulators
+   ```
+
+2. Open the `android` folder in Android Studio and start a virtual phone.
+
+3. In the `android` folder, install the app:
+
+   ```
+   gradlew installDebug -Pdemo
+   ```
+
+More details are in [android/README.md](android/README.md).
+
+### With your own Firebase
+
+1. Create a project on [Firebase](https://console.firebase.google.com). Turn on **Authentication** (Email/Password, and Google if you want it) and create a **Firestore Database** in production mode.
+
+2. In **Project settings**, add a **Web app**. Copy `.env.example` to `.env.local` and fill in the values from Firebase.
+
+3. Connect the project and deploy:
+
+   ```
+   npx firebase login
+   npx firebase use --add
+   npm run deploy
+   ```
+
+4. Run it on your computer with your own data:
+
+   ```
+   npm run dev
+   ```
+
+## Project Structure
 
 ```
-git clone https://github.com/hettokenroi/moozik-app.git
-cd moozik-app
-npm install
-npm run local
+moozik-app/
+├── android/          Android app
+│   └── app/src/main/java/vn/music143/
+│       ├── ui/       screens
+│       ├── player/   music player
+│       ├── dao/      writes data to Firebase
+│       ├── data/     reads data, song list
+│       ├── model/
+│       └── art/      song covers
+├── src/              web app
+│   ├── screens/
+│   ├── components/
+│   ├── data/         song list
+│   ├── store.ts      accounts, playlists, likes
+│   └── player.ts     music player
+├── public/           songs and icons
+├── firebase/         security rules
+├── scripts/          makes the sample songs, tests the rules
+├── docs/
+├── .env.example
+└── package.json
 ```
 
-Open http://localhost:5143 and sign up with any email. Everything runs on your own computer, and the test data is gone once you stop it.
+## Additional Notes
 
-For the Android app, see [android/README.md](android/README.md).
+- Do not upload `.env.local`, `.firebaserc`, `google-services.json` or signing keys to GitHub.
+- Run `npm test` after changing the security rules in `firebase/`.
+- Storing music files online and logging in with Facebook are optional. See [docs/extras.md](docs/extras.md).
 
-## Use your own Firebase
-
-To keep your data and put the app online you need your own Firebase project. The free plan is enough.
-
-1. Go to [Firebase](https://console.firebase.google.com) and create a project.
-2. Open **Authentication** and turn on **Email/Password**. For the Google button, turn on **Google** too.
-3. Open **Firestore Database**, create a database and choose **production mode**.
-4. In **Project settings > Your apps**, add a **Web app**.
-5. Copy `.env.example` to `.env.local` and fill in the values Firebase just gave you.
-6. Connect this folder to your project:
-
-```
-npx firebase login
-npx firebase use --add
-```
-
-7. Put the web app and the security rules online:
-
-```
-npm run deploy
-```
-
-From then on, `npm run dev` runs the app on your computer with your real data.
-
-To store music files on Firebase, add songs for everyone or log in with Facebook, see [docs/extras.md](docs/extras.md).
-
-## Security
-
-- Never put `.env.local`, `google-services.json`, `.firebaserc` or app signing keys (`.jks`, `.keystore`) on GitHub. `.gitignore` already blocks them.
-- The rules in `firebase/` decide who can read and write what. They must be online in your project before anyone else uses the app; `npm run deploy` takes care of that.
-- After changing the rules, run `npm test` to check them.
-
-## Commands
-
-| Command | What it does |
-|---|---|
-| `npm run local` | Runs the web app with the Firebase emulators on your computer |
-| `npm run emulators` | Starts only the Firebase emulators, for trying the Android app |
-| `npm run dev` | Runs the web app with your Firebase project |
-| `npm test` | Tests the security rules |
-| `npm run build` | Builds the finished web app into `dist/` |
-| `npm run deploy` | Puts the web app and the security rules on Firebase |
-
-## Where the code is
-
-- `android/`: the Android app
-- `src/screens/`: the pages of the web app
-- `src/player.ts`: playback, queue, shuffle, repeat
-- `src/store.ts`: accounts, playlists, likes, syncing with Firebase
-- `src/styles.css`: colours, type, layout
-- `firebase/`: security rules
-- `scripts/songs.mjs`: the notes of the 13 sample songs. Run `npm run music` after changing them
-
-## License
-
-The code is under the [MIT license](LICENSE): you can reuse, change and share it as long as you keep the license file.
-
-Of the 13 sample songs, seven are melodies in the public domain and six were written for this app. All of them are generated by `scripts/` and are under the MIT license too.
-
-The Phudu and Be Vietnam Pro fonts are under the SIL Open Font License. The full text is in `android/app/src/main/assets/licenses`.
+For any issues or questions, please create an issue.
